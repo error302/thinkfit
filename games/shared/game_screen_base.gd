@@ -10,9 +10,11 @@ signal workout_end_pressed
 var department_id := "arithmetic"
 var difficulty := 0
 var workout_mode := false
+var workout_game_id := ""
 var workout_label := ""
 var workout_next_text := "Next exercise →"
 var _recorded := false
+var _session_ended := false
 var _start_msec := 0
 
 
@@ -20,6 +22,11 @@ func start_game(dept_id: String, diff: int) -> void:
 	department_id = dept_id
 	difficulty = clampi(diff, 0, 6)
 	_recorded = false
+	_session_ended = false
+	# A fresh start is a new session. Workout identity must be set again
+	# by the caller before start_game, or the session is free training.
+	workout_mode = false
+	workout_game_id = ""
 	_start_msec = Time.get_ticks_msec()
 	for child in get_children():
 		child.queue_free()
@@ -38,6 +45,7 @@ func finish_session(correct: int, attempts: int, hints: int, completed: bool, ga
 	if _recorded:
 		return {}
 	_recorded = true
+	_session_ended = true
 	var result := {
 		"department": department_id,
 		"game_id": game_id,
@@ -56,6 +64,7 @@ func make_again_button(text: String, color: Color) -> Button:
 	var btn := ThemeManager.make_button(text if not workout_mode else "Play again (not in workout)", color)
 	btn.pressed.connect(func() -> void:
 		# A replay is free training, never part of the workout queue.
+		# Leaving workout mode also disconnects the queue routing in main.
 		workout_mode = false
 		start_game(department_id, difficulty)
 	)
@@ -90,7 +99,10 @@ func make_header(title: String, subtitle: String) -> VBoxContainer:
 		skip_btn.custom_minimum_size = Vector2(88, 48)
 		skip_btn.pressed.connect(func() -> void:
 			AudioManager.play_click()
-			workout_skip_pressed.emit()
+			# After a finish the queue index has moved on; Skip must not
+			# mark the next exercise as skipped. Next/End cover that state.
+			if not _session_ended:
+				workout_skip_pressed.emit()
 		)
 		top.add_child(skip_btn)
 	var titles := VBoxContainer.new()

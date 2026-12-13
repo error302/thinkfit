@@ -71,6 +71,17 @@ func _save_workout(workout: Dictionary) -> void:
 	AppState.profile_changed.emit()
 
 
+func accepts_result(result: Dictionary) -> bool:
+	# True only for the currently queued exercise. Callers must check this
+	# before granting XP/stats, or a replay would duplicate rewards.
+	var workout := ensure_today()
+	var queue: Array = workout.get("queue", [])
+	var idx := int(workout.get("index", 0))
+	if idx < 0 or idx >= queue.size():
+		return false
+	return String(result.get("game_id", "")) == String((queue[idx] as Dictionary).get("game_id", "")) && String(result.get("game_id", "")) != ""
+
+
 func record_item_result(result: Dictionary, xp_gain: int) -> bool:
 	# AppState.record_result already stored XP/stats. The game id must match
 	# the queued exercise, and the index moves forward, so each exercise
@@ -91,6 +102,33 @@ func record_item_result(result: Dictionary, xp_gain: int) -> bool:
 	entry["completed"] = bool(result.get("completed", false))
 	entry["duration_sec"] = float(result.get("duration_sec", 0.0))
 	entry["xp"] = maxi(xp_gain, 0)
+	var results: Array = workout.get("results", [])
+	results.append(entry)
+	workout["results"] = results
+	workout["index"] = idx + 1
+	_save_workout(workout)
+	return true
+
+
+func skip_current_for(game_id: String) -> bool:
+	# Skip only the exercise this screen is showing. After a finish the
+	# index has moved on, so a stale Skip press finds no match and the
+	# next exercise is not lost.
+	var workout := ensure_today()
+	var queue: Array = workout.get("queue", [])
+	var idx := int(workout.get("index", 0))
+	if idx < 0 or idx >= queue.size():
+		return false
+	if game_id == "" or String((queue[idx] as Dictionary).get("game_id", "")) != game_id:
+		return false
+	var entry: Dictionary = (queue[idx] as Dictionary).duplicate()
+	entry["status"] = "skipped"
+	entry["correct"] = 0
+	entry["attempts"] = 0
+	entry["hints"] = 0
+	entry["completed"] = false
+	entry["duration_sec"] = 0.0
+	entry["xp"] = 0
 	var results: Array = workout.get("results", [])
 	results.append(entry)
 	workout["results"] = results

@@ -181,20 +181,31 @@ func _run_workout_item() -> void:
 		_show_workout_summary()
 		return
 	var game := _make_game_screen(String(item.get("game_id", ""))) as GameScreenBase
+	# Set identity before start_game; start_game clears stale state and
+	# records this as the queued exercise for skip/finish guards.
 	game.workout_mode = true
+	game.workout_game_id = String(item.get("game_id", ""))
 	game.workout_label = "%d of %d · Daily workout" % [WorkoutManager.current_index() + 1, WorkoutManager.total_exercises()]
 	game.workout_next_text = "See summary →" if WorkoutManager.current_index() + 1 >= WorkoutManager.total_exercises() else "Next exercise →"
 	_launch_game(game, String(item.get("department", "arithmetic")), int(item.get("difficulty", 0)))
 
 
 func _workout_on_session_finished(result: Dictionary) -> void:
+	# Only the queued exercise may grant XP/stats here. A replay (or any
+	# late/duplicate finish) must not duplicate rewards, so check the
+	# queue match before recording anything anywhere.
+	if not WorkoutManager.accepts_result(result):
+		return
 	var xp_gain := AppState.record_result(result)
 	WorkoutManager.record_item_result(result, xp_gain)
 
 
-func _workout_skip_current() -> void:
-	WorkoutManager.skip_current()
-	_run_workout_item()
+func _workout_skip_current(screen: GameScreenBase) -> void:
+	# Guarded in GameScreenBase after a finish, but a second press (or a
+	# skip racing a finish) must never consume the next exercise. The
+	# queue only skips when the screen still matches the queued game.
+	if WorkoutManager.skip_current_for(screen.workout_game_id):
+		_run_workout_item()
 
 
 func _show_workout_summary() -> void:
@@ -268,5 +279,5 @@ func _launch_game(screen: GameScreenBase, dept_id: String, difficulty: int) -> v
 	)
 	if screen.workout_mode:
 		screen.workout_next_pressed.connect(func() -> void: _run_workout_item())
-		screen.workout_skip_pressed.connect(func() -> void: _workout_skip_current())
+		screen.workout_skip_pressed.connect(func() -> void: _workout_skip_current(screen))
 		screen.workout_end_pressed.connect(func() -> void: _exit_workout_to_home())
