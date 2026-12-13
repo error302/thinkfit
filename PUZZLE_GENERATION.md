@@ -16,7 +16,7 @@
 
 ## Verification performed
 
-Headless test generated 10 puzzles per band (70 total) and confirmed each accepted puzzle has exactly one solution. The spec target of 10,000 validated puzzles before production release has **not** yet been run.
+Headless test generated 10 puzzles per band (70 total) and confirmed each accepted puzzle has exactly one solution. The 10,000-puzzle validation run (1,429 per band 0–3, 1,428 per band 4–6, 0 failures, unique seeds; per-band times ~1.3s–17.9s; single-try acceptance 88.7%–100%) completed on 2026-12-13. Full counts in `TESTING.md`.
 
 ## Other games
 

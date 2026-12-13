@@ -9,10 +9,10 @@ Godot executable used: `Godot_v4.7.2-stable_win64_console.exe` (v4.7.2).
 3. **Instantiation** — all 24 game screen scripts load and instantiate.
 4. **Start-path smoke test** — every game was added to the tree and `start_game(department, 2)` was called; no script errors after fixing one startup bug (Target Number used its expression label before creating it).
 5. **Launch** — the main scene runs headlessly for 25s with no script errors (engine exit-leak warnings on forced kill are not app errors).
+6. **10,000-puzzle validation** — throwaway headless scene generated 10,000 Math Grid puzzles (1,429 per band for bands 0–3, 1,428 for bands 4–6) and re-checked each one: exactly one solution under its tile inventory, all six equations hold on the completed board, given cells match the solution, tile count matches the hidden-cell count, centre cell hidden, unique generator seed. Result: 10,000 generated, 0 failures, 0 empty results. Per-band times ranged from ~1.3s (Beginner) to ~17.9s (Master). A separate 300-try-per-band rejection probe showed single-try acceptance from 100% (Beginner) down to 88.7% (Master), with rejection only from the generator's uniqueness check.
 
 ## Not yet done
 
-- 10,000-puzzle generation/validation run required by the spec before production release.
 - On-device Android testing (no export attempted yet; no device/emulator run).
 - Touch/drag interaction testing, screen-size matrix, accessibility configuration testing.
 - Save-corruption and migration tests beyond code review.
