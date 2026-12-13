@@ -160,7 +160,7 @@ func _build_assignment_ui() -> void:
 		box.add_theme_constant_override("separation", 6)
 		panel.add_child(box)
 		var head := ThemeManager.make_button(person, ThemeManager.dept_color("logic") if person == _selected_person else Color("#E8EBF7"), ThemeManager.ink() if person != _selected_person else Color.WHITE)
-		head.custom_minimum_size = Vector2(0, 48)
+		head.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 48))
 		var p_name: String = String(person)
 		head.pressed.connect(func() -> void:
 			_selected_person = p_name

@@ -42,7 +42,7 @@ func _build_splash() -> void:
 	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(studio)
 	center.position = Vector2(-180, -90)
-	center.custom_minimum_size = Vector2(360, 180)
+	center.custom_minimum_size = ThemeManager.scaled_size(Vector2(360, 180))
 	if not AppState.settings.get("reduced_motion", false):
 		var tween := create_tween()
 		tween.tween_property(center, "position:y", -110.0, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -65,7 +65,7 @@ func _build_shell() -> void:
 	add_child(root)
 
 	_content = Control.new()
-	_content.custom_minimum_size = Vector2(0, 0)
+	_content.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 0))
 	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_content)
 
@@ -91,7 +91,7 @@ func _build_shell() -> void:
 		var btn := Button.new()
 		btn.text = "%s\n%s" % [tab[2], tab[1]]
 		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(12))
-		btn.custom_minimum_size = Vector2(64, 56)
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(64, 56))
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.focus_mode = Control.FOCUS_NONE
 		var tid: String = tab[0]

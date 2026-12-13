@@ -119,7 +119,7 @@ func _rebuild_houses() -> void:
 		var house: Dictionary = _houses[i]
 		var visited_pos := _order.find(i)
 		var btn := ThemeManager.make_button("%s (%d, %d) %s" % [String(house["name"]), int(house["x"]), int(house["y"]), "— stop %d ✓" % (visited_pos + 1) if visited_pos >= 0 else ""], ThemeManager.dept_color("logic") if visited_pos < 0 else Color("#9AD1A5"), Color.WHITE if visited_pos < 0 else ThemeManager.ink())
-		btn.custom_minimum_size = Vector2(0, 52)
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 52))
 		var idx := i
 		btn.pressed.connect(func() -> void:
 			if not _order.has(idx):

@@ -37,7 +37,7 @@ func build_ui() -> void:
 		towers_row.add_child(col)
 		var discs := VBoxContainer.new()
 		discs.name = "discs_%d" % p
-		discs.custom_minimum_size = Vector2(0, 190)
+		discs.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 190))
 		discs.alignment = BoxContainer.ALIGNMENT_END
 		col.add_child(discs)
 		var btn := ThemeManager.make_button("Peg %d %s" % [p + 1, ["(start)", "(spare)", "(target)"][p]], Color("#E8EBF7"), ThemeManager.ink())
@@ -67,7 +67,7 @@ func _redraw() -> void:
 			var size_disc := int(peg[i])
 			var panel := PanelContainer.new()
 			var width := 34.0 + float(size_disc) * 22.0
-			panel.custom_minimum_size = Vector2(width, 34)
+			panel.custom_minimum_size = Vector2(width, ThemeManager.scaled(34))
 			panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			var style := StyleBoxFlat.new()
 			var palette := [Color("#4385F5"), Color("#F5A447"), Color("#25B5A1"), Color("#F16D79"), Color("#9464E8")]

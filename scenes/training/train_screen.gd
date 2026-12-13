@@ -106,7 +106,7 @@ func _dept_blurb(dept_id: String) -> String:
 
 func _game_card(dept_id: String, game: Dictionary, color: Color) -> Button:
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(0, 76)
+	button.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 76))
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.focus_mode = Control.FOCUS_NONE
 	var style := StyleBoxFlat.new()

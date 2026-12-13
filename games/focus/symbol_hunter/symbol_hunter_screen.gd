@@ -72,7 +72,7 @@ func build_ui() -> void:
 			_target_positions[i] = true
 		var btn := Button.new()
 		btn.text = glyph
-		btn.custom_minimum_size = Vector2(62, 62)
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(62, 62))
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(30))
 		btn.focus_mode = Control.FOCUS_NONE
@@ -98,7 +98,7 @@ func _on_symbol(index: int, is_target: bool, btn: Button) -> void:
 		_found[index] = true
 		AudioManager.play_place()
 		btn.text = "✓"
-		btn.add_theme_color_override("font_color", ThemeManager.dept_color("critical"))
+		btn.add_theme_color_override("font_color", ThemeManager.text_color(ThemeManager.dept_color("critical")))
 		var remaining := _target_positions.size() - _found.size()
 		_status_label.text = "%d found · %d to go" % [_found.size(), remaining]
 		if remaining <= 0:
@@ -107,7 +107,7 @@ func _on_symbol(index: int, is_target: bool, btn: Button) -> void:
 		_mistakes += 1
 		AudioManager.play_wrong()
 		btn.text = "✗"
-		btn.add_theme_color_override("font_color", ThemeManager.dept_color("focus"))
+		btn.add_theme_color_override("font_color", ThemeManager.text_color(ThemeManager.dept_color("focus")))
 		_status_label.text = "That is a look-alike, not %s. Mistake counted." % _target
 		await get_tree().create_timer(0.6).timeout
 		if is_instance_valid(btn):

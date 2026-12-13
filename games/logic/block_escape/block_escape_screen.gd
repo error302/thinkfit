@@ -34,7 +34,7 @@ func build_ui() -> void:
 	controls.add_theme_constant_override("separation", 8)
 	for dir_name in ["←", "→", "↑", "↓"]:
 		var b := ThemeManager.make_button(dir_name, Color("#E8EBF7"), ThemeManager.ink(), 22)
-		b.custom_minimum_size = Vector2(64, 56)
+		b.custom_minimum_size = ThemeManager.scaled_size(Vector2(64, 56))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var d: String = String(dir_name)
 		b.pressed.connect(func() -> void: _try_move(d))
@@ -201,7 +201,7 @@ func _redraw() -> void:
 		btn.add_theme_stylebox_override("normal", style)
 		btn.add_theme_stylebox_override("hover", style)
 		btn.add_theme_stylebox_override("pressed", style)
-		btn.add_theme_color_override("font_color", Color.WHITE)
+		btn.add_theme_color_override("font_color", ThemeManager.text_color(Color.WHITE))
 		var idx := i
 		btn.pressed.connect(func() -> void:
 			_selected = idx

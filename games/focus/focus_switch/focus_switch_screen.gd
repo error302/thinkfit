@@ -40,7 +40,7 @@ func build_ui() -> void:
 	_stack.add_child(row)
 	for answer in ["A", "B"]:
 		var btn := ThemeManager.make_button("Bucket " + answer, Color("#E8EBF7"), ThemeManager.ink(), 20)
-		btn.custom_minimum_size = Vector2(0, 64)
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 64))
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var bucket: String = String(answer)
 		btn.pressed.connect(func() -> void: _on_bucket(bucket))
@@ -80,7 +80,7 @@ func _next_card() -> void:
 	while _bucket_b_color == _bucket_a_color:
 		_bucket_b_color = rng.randi_range(0, COLORS.size() - 1)
 	_card_label.text = _current_shape
-	_card_label.add_theme_color_override("font_color", COLORS[_current_color_idx])
+	_card_label.add_theme_color_override("font_color", ThemeManager.text_color(COLORS[_current_color_idx]))
 	if _rule == "shape":
 		_rule_label.text = "Rule: sort by SHAPE — Bucket A is %s, Bucket B is %s. Round %d/%d" % [_bucket_a_shape, _bucket_b_shape, _round_number, _target_rounds]
 	else:

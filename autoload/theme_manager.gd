@@ -49,6 +49,13 @@ func scaled(size: int) -> int:
 	return maxi(1, int(round(float(size) * text_scale())))
 
 
+func scaled_size(v: Vector2) -> Vector2:
+	# Grow fixed cell/button sizes with the text, width capped at the
+	# 540-wide design width so grids still fit one row.
+	var s := text_scale()
+	return Vector2(minf(v.x * s, 504.0), v.y * s)
+
+
 func ink() -> Color:
 	return Color.BLACK if high_contrast() else INK
 
@@ -62,13 +69,27 @@ func line_color() -> Color:
 
 
 func _contrast_color(color: Color) -> Color:
+	# In high contrast, coloured text is darkened until it reads clearly
+	# on a light card. White text (on coloured fills) stays white.
 	if not high_contrast():
 		return color
 	if color.is_equal_approx(Color.WHITE):
 		return color
-	if color.r < 0.98 and color.g < 0.98 and color.b < 0.98:
-		return Color.BLACK
-	return color
+	var out := color
+	var guard := 0
+	while _lum(out) > 0.42 and guard < 8:
+		out = out.darkened(0.25)
+		guard += 1
+	return out
+
+
+func _lum(c: Color) -> float:
+	return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+
+
+func text_color(color: Color) -> Color:
+	# For code that sets font colours by hand (game states, marks).
+	return _contrast_color(color)
 
 
 func dept_color(dept_id: String) -> Color:
@@ -88,7 +109,12 @@ func make_label(text: String, size: int = 16, color: Color = INK, bold: bool = f
 
 func card_style(radius: int = 20, bg: Color = CARD_WHITE, border: Color = LINE) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color.WHITE if high_contrast() and bg.is_equal_approx(CARD_WHITE) else bg
+	var fill := bg
+	if high_contrast() and not bg.is_equal_approx(CARD_WHITE) and not bg.is_equal_approx(LINE):
+		# Large coloured cards (e.g. Home workout card): darken so their
+		# white text stays readable. Light tints are left alone.
+		fill = _darken_for_white_text(bg)
+	style.bg_color = Color.WHITE if high_contrast() and bg.is_equal_approx(CARD_WHITE) else fill
 	style.corner_radius_top_left = radius
 	style.corner_radius_top_right = radius
 	style.corner_radius_bottom_left = radius
@@ -105,9 +131,22 @@ func card_style(radius: int = 20, bg: Color = CARD_WHITE, border: Color = LINE) 
 	return style
 
 
+func _darken_for_white_text(bg: Color) -> Color:
+	# Darken a coloured fill until white text reads well on it. Light
+	# grey/blue fills (used with dark text) are left alone.
+	if _lum(bg) > 0.55:
+		return bg
+	var fill := bg
+	var guard := 0
+	while _lum(fill) > 0.30 and guard < 6:
+		fill = fill.darkened(0.18)
+		guard += 1
+	return fill
+
+
 func button_style(bg: Color, radius: int = 16) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = bg
+	style.bg_color = _darken_for_white_text(bg) if high_contrast() else bg
 	style.corner_radius_top_left = radius
 	style.corner_radius_top_right = radius
 	style.corner_radius_bottom_left = radius
@@ -130,7 +169,7 @@ func make_button(text: String, bg: Color = BRAND_BLUE, fg: Color = Color.WHITE, 
 	button.add_theme_stylebox_override("hover", button_style(bg.lightened(0.08)))
 	button.add_theme_stylebox_override("pressed", button_style(bg.darkened(0.10)))
 	button.add_theme_stylebox_override("focus", button_style(bg.lightened(0.04)))
-	button.custom_minimum_size = Vector2(0, 52)
+	button.custom_minimum_size = Vector2(0, scaled(52))
 	button.focus_mode = Control.FOCUS_ALL
 	return button
 

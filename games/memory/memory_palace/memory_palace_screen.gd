@@ -81,7 +81,7 @@ func _show_question(index: int) -> void:
 	var choices: Array = q["choices"]
 	for i in range(choices.size()):
 		var btn := ThemeManager.make_button(String(choices[i]), ThemeManager.dept_color("memory"))
-		btn.custom_minimum_size = Vector2(0, 56)
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 56))
 		var choice_idx := i
 		btn.pressed.connect(func() -> void: _on_choice(choice_idx, q))
 		_questions_box.add_child(btn)

@@ -59,7 +59,7 @@ func _make_grid(items: Array, interactive: bool, changed_index: int) -> GridCont
 	for i in range(items.size()):
 		var btn := Button.new()
 		btn.text = String(items[i])
-		btn.custom_minimum_size = Vector2(96, 84)
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(96, 84))
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(34))
 		btn.focus_mode = Control.FOCUS_NONE

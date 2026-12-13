@@ -72,7 +72,7 @@ func show_screen() -> void:
 		var info: Dictionary = AppState.ACHIEVEMENTS[aid]
 		var done: bool = owned.has(aid)
 		var panel := PanelContainer.new()
-		panel.add_theme_stylebox_override("panel", ThemeManager.card_style(16, Color.WHITE if done else Color("#F0F1F8"), ThemeManager.LINE))
+		panel.add_theme_stylebox_override("panel", ThemeManager.card_style(16, Color.WHITE if done else Color("#F0F1F8"), ThemeManager.line_color()))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		panel.add_child(row)

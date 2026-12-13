@@ -80,7 +80,7 @@ func _build_cells() -> void:
 	_cells.clear()
 	for i in range(_cols * _rows):
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(62, 62)
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(62, 62))
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(24))
@@ -167,7 +167,7 @@ func _repaint() -> void:
 		btn.add_theme_stylebox_override("hover", style)
 		btn.add_theme_stylebox_override("pressed", style)
 		btn.text = glyph
-		btn.add_theme_color_override("font_color", fg)
+		btn.add_theme_color_override("font_color", ThemeManager.text_color(fg))
 	var gems_left := 0
 	for gem in _gems:
 		if not _path.has(int(gem)):

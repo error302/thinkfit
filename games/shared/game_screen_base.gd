@@ -91,7 +91,7 @@ func make_header(title: String, subtitle: String) -> VBoxContainer:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
 	var back := ThemeManager.make_button("← Leave" if in_workout else "← Back", Color("#E8EBF7"), ThemeManager.ink())
-	back.custom_minimum_size = Vector2(104, 48)
+	back.custom_minimum_size = ThemeManager.scaled_size(Vector2(104, 48))
 	back.pressed.connect(func() -> void:
 		AudioManager.play_click()
 		if in_workout:
@@ -102,7 +102,7 @@ func make_header(title: String, subtitle: String) -> VBoxContainer:
 	top.add_child(back)
 	if in_workout:
 		var skip_btn := ThemeManager.make_button("Skip →", Color("#E8EBF7"), ThemeManager.ink())
-		skip_btn.custom_minimum_size = Vector2(88, 48)
+		skip_btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(88, 48))
 		skip_btn.pressed.connect(func() -> void:
 			AudioManager.play_click()
 			# After a finish the queue index has moved on; Skip must not

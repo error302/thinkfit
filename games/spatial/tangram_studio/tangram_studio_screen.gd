@@ -64,7 +64,7 @@ func _rebuild_pieces() -> void:
 		if _placed.values().has(pid):
 			continue
 		var btn := ThemeManager.make_button(String(piece["glyph"]), Color(piece["color"]), Color.WHITE, 20)
-		btn.custom_minimum_size = Vector2(56, 56)
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(56, 56))
 		btn.tooltip_text = String(piece["name"])
 		var id := pid
 		btn.pressed.connect(func() -> void:
@@ -96,9 +96,10 @@ func _rebuild_target() -> void:
 		for x in range(4):
 			var key := "%d,%d" % [x, y]
 			var btn := Button.new()
-			btn.custom_minimum_size = Vector2(64, 64)
+			btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(64, 64))
 			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			btn.focus_mode = Control.FOCUS_NONE
+			btn.add_theme_font_size_override("font_size", ThemeManager.scaled(20))
 			var placed_piece: String = String(_placed.get(key, ""))
 			if placed_piece != "":
 				var color := Color("#35B6D4")

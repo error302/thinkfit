@@ -121,7 +121,7 @@ func _add_margins(parent: VBoxContainer) -> void:
 func _department_card(dept_id: String) -> Button:
 	var color := ThemeManager.dept_color(dept_id)
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(0, 118)
+	button.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 118))
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.focus_mode = Control.FOCUS_NONE
 	var style := StyleBoxFlat.new()

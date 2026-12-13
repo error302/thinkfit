@@ -83,7 +83,7 @@ func build_ui() -> void:
 	var choices: Array = case_data["choices"]
 	for i in range(choices.size()):
 		var btn := ThemeManager.make_button(String(choices[i]), ThemeManager.dept_color("critical"))
-		btn.custom_minimum_size = Vector2(0, 54)
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 54))
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var idx := i
 		btn.pressed.connect(func() -> void: _on_choice(idx, case_data))

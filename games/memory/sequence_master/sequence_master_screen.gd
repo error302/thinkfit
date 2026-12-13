@@ -37,7 +37,7 @@ func build_ui() -> void:
 	for i in range(4):
 		var btn := Button.new()
 		btn.text = "%s\n%s" % [PAD_DEFS[i]["label"], PAD_DEFS[i]["name"]]
-		btn.custom_minimum_size = Vector2(0, 120)
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 120))
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(22))
 		btn.focus_mode = Control.FOCUS_NONE
@@ -71,7 +71,7 @@ func _style_pad(btn: Button, index: int, lit: bool) -> void:
 	btn.add_theme_stylebox_override("normal", style)
 	btn.add_theme_stylebox_override("hover", style)
 	btn.add_theme_stylebox_override("pressed", style)
-	btn.add_theme_color_override("font_color", Color.WHITE if lit else ThemeManager.ink())
+	btn.add_theme_color_override("font_color", ThemeManager.text_color(Color.WHITE) if lit else ThemeManager.ink())
 
 
 func _new_sequence() -> void:

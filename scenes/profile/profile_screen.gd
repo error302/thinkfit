@@ -36,11 +36,12 @@ func show_screen() -> void:
 	name_edit.placeholder_text = "Display name"
 	name_edit.add_theme_font_size_override("font_size", ThemeManager.scaled(16))
 	name_edit.add_theme_color_override("font_color", ThemeManager.ink())
+	name_edit.add_theme_color_override("font_placeholder_color", ThemeManager.ink_soft())
 	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_edit.custom_minimum_size = Vector2(0, 48)
+	name_edit.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 48))
 	name_row.add_child(name_edit)
 	var save_name := ThemeManager.make_button("Save", ThemeManager.BRAND_BLUE)
-	save_name.custom_minimum_size = Vector2(90, 48)
+	save_name.custom_minimum_size = ThemeManager.scaled_size(Vector2(90, 48))
 	save_name.pressed.connect(func() -> void:
 		AppState.profile["display_name"] = name_edit.text.strip_edges() if name_edit.text.strip_edges() != "" else "Player"
 		AppState.save()
@@ -108,7 +109,7 @@ func _toggle_row(title: String, key: String) -> Control:
 	toggle.add_theme_font_size_override("font_size", ThemeManager.scaled(16))
 	toggle.add_theme_color_override("font_color", ThemeManager.ink())
 	toggle.button_pressed = bool(AppState.settings.get(key, false))
-	toggle.custom_minimum_size = Vector2(52, 44)
+	toggle.custom_minimum_size = ThemeManager.scaled_size(Vector2(52, 44))
 	toggle.toggled.connect(func(on: bool) -> void:
 		AppState.settings[key] = on
 		AppState.save()

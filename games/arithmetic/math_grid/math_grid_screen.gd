@@ -152,7 +152,7 @@ func _build_board() -> Control:
 func _make_operator_label(op: String) -> Label:
 	var label := ThemeManager.make_label(String(op), 28, ThemeManager.BRAND_BLUE, true)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.custom_minimum_size = Vector2(36, 64)
+	label.custom_minimum_size = ThemeManager.scaled_size(Vector2(36, 64))
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return label
 
@@ -160,7 +160,7 @@ func _make_operator_label(op: String) -> Label:
 func _make_symbol_label(text: String) -> Label:
 	var label := ThemeManager.make_label(text, 20, ThemeManager.ink_soft())
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.custom_minimum_size = Vector2(36, 40)
+	label.custom_minimum_size = ThemeManager.scaled_size(Vector2(36, 40))
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return label
 
@@ -168,17 +168,17 @@ func _make_symbol_label(text: String) -> Label:
 func _make_cell_button(key: String, given: Dictionary) -> Button:
 	var is_given: bool = given.has(key)
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(78, 64)
+	button.custom_minimum_size = ThemeManager.scaled_size(Vector2(78, 64))
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size", ThemeManager.scaled(26))
 	if is_given:
 		button.text = MathExpression.to_display(given[key])
 		button.add_theme_color_override("font_color", ThemeManager.ink())
-		button.add_theme_stylebox_override("normal", _cell_style(Color("#EDF0FA"), ThemeManager.LINE))
-		button.add_theme_stylebox_override("hover", _cell_style(Color("#EDF0FA"), ThemeManager.LINE))
-		button.add_theme_stylebox_override("pressed", _cell_style(Color("#EDF0FA"), ThemeManager.LINE))
+		button.add_theme_stylebox_override("normal", _cell_style(Color("#EDF0FA"), ThemeManager.line_color()))
+		button.add_theme_stylebox_override("hover", _cell_style(Color("#EDF0FA"), ThemeManager.line_color()))
+		button.add_theme_stylebox_override("pressed", _cell_style(Color("#EDF0FA"), ThemeManager.line_color()))
 	else:
-		button.add_theme_color_override("font_color", ThemeManager.BRAND_BLUE)
+		button.add_theme_color_override("font_color", ThemeManager.text_color(ThemeManager.BRAND_BLUE))
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
 	button.pressed.connect(func() -> void: _on_cell_pressed(key))
 	# Drag source: long behaviour handled by tile-first; cells accept drop via gui_input.
@@ -211,7 +211,7 @@ func _rebuild_tiles() -> void:
 	for i in range(tile_values.size()):
 		var button := Button.new()
 		button.text = MathExpression.to_display(tile_values[i])
-		button.custom_minimum_size = Vector2(62, 58)
+		button.custom_minimum_size = ThemeManager.scaled_size(Vector2(62, 58))
 		button.add_theme_font_size_override("font_size", ThemeManager.scaled(22))
 		button.focus_mode = Control.FOCUS_NONE
 		button.set_drag_forwarding(_drag_start.bind(i), _drag_can_drop.bind(i), _drag_drop.bind(i))
@@ -245,8 +245,8 @@ func _sync_tiles() -> void:
 		else:
 			button.disabled = false
 			var is_sel: bool = _tiles.find(tile) == _selected_tile
-			button.add_theme_stylebox_override("normal", _cell_style(Color.WHITE if not is_sel else ThemeManager.BRAND_BLUE, ThemeManager.BRAND_BLUE if is_sel else ThemeManager.LINE))
-			button.add_theme_color_override("font_color", Color.WHITE if is_sel else ThemeManager.BRAND_BLUE)
+			button.add_theme_stylebox_override("normal", _cell_style(Color.WHITE if not is_sel else ThemeManager.BRAND_BLUE, ThemeManager.BRAND_BLUE if is_sel else ThemeManager.line_color()))
+			button.add_theme_color_override("font_color", Color.WHITE if is_sel else ThemeManager.text_color(ThemeManager.BRAND_BLUE))
 
 
 func _refresh_board() -> void:
@@ -260,7 +260,7 @@ func _refresh_board() -> void:
 			button.add_theme_stylebox_override("normal", _cell_style(Color("#FFF7E8"), ThemeManager.dept_color("logic")))
 		else:
 			button.text = "?"
-			var border := ThemeManager.BRAND_BLUE if key == _selected_cell else ThemeManager.LINE
+			var border := ThemeManager.BRAND_BLUE if key == _selected_cell else ThemeManager.line_color()
 			button.add_theme_stylebox_override("normal", _cell_style(Color.WHITE, border))
 	_sync_tiles()
 	_save_active()

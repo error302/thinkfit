@@ -44,7 +44,7 @@ func _build_grid() -> void:
 	_cells.clear()
 	for i in range(_cols * _rows):
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(64, 64)
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(64, 64))
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		btn.focus_mode = Control.FOCUS_NONE
@@ -131,7 +131,7 @@ func _on_cell(index: int) -> void:
 		style.set_border_width_all(2)
 		btn.add_theme_stylebox_override("normal", style)
 		btn.add_theme_stylebox_override("disabled", style)
-		btn.add_theme_color_override("font_color", ThemeManager.dept_color("focus"))
+		btn.add_theme_color_override("font_color", ThemeManager.text_color(ThemeManager.dept_color("focus")))
 	if _selected.size() >= _target_cells.size() + _mistakes:
 		_finish_round()
 	elif _count_correct() >= _target_cells.size():

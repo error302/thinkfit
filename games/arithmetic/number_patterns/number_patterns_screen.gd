@@ -25,8 +25,10 @@ func build_ui() -> void:
 	_stack.add_child(ThemeManager.make_label("Next number:", 15, ThemeManager.ink_soft(), true))
 	_answer_edit = LineEdit.new()
 	_answer_edit.placeholder_text = "Type your answer"
-	_answer_edit.custom_minimum_size = Vector2(0, 52)
+	_answer_edit.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 52))
 	_answer_edit.add_theme_font_size_override("font_size", ThemeManager.scaled(20))
+	_answer_edit.add_theme_color_override("font_color", ThemeManager.ink())
+	_answer_edit.add_theme_color_override("font_placeholder_color", ThemeManager.ink_soft())
 	_stack.add_child(_answer_edit)
 
 	var row := HBoxContainer.new()

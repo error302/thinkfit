@@ -42,7 +42,7 @@ func build_ui() -> void:
 	ops.add_theme_constant_override("separation", 8)
 	for op in ["+", "−", "×", "÷"]:
 		var b := ThemeManager.make_button(op, Color("#E8EBF7"), ThemeManager.ink(), 20)
-		b.custom_minimum_size = Vector2(62, 54)
+		b.custom_minimum_size = ThemeManager.scaled_size(Vector2(62, 54))
 		var op_value: String = String(op)
 		b.pressed.connect(func() -> void: _add_token(op_value))
 		ops.add_child(b)
@@ -125,7 +125,7 @@ func _rebuild_numbers() -> void:
 		var value := int(n)
 		var remaining := int(_numbers.count(value)) - int(seen.get(value, 0))
 		var btn := ThemeManager.make_button(str(value), ThemeManager.BRAND_BLUE if remaining > 0 else Color("#C9CFE8"), Color.WHITE if remaining > 0 else ThemeManager.ink_soft(), 20)
-		btn.custom_minimum_size = Vector2(60, 56)
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(60, 56))
 		btn.disabled = remaining <= 0
 		btn.name = str(value)
 		var v := value

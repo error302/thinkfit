@@ -87,7 +87,7 @@ func _new_question() -> void:
 	_stack.add_child(grid)
 	for opt in _options:
 		var btn := ThemeManager.make_button(str(opt), ThemeManager.dept_color("arithmetic"), Color.WHITE, 20)
-		btn.custom_minimum_size = Vector2(0, 58)
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 58))
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var value: Variant = opt
 		btn.pressed.connect(func() -> void: _on_answer(value))

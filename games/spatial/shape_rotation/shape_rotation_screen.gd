@@ -120,7 +120,7 @@ func _render_cells(grid: GridContainer, cells: Array, _bg: Color, fill: Color) -
 	for y in range(max_y + 1):
 		for x in range(max_x + 1):
 			var panel := PanelContainer.new()
-			panel.custom_minimum_size = Vector2(30, 30)
+			panel.custom_minimum_size = ThemeManager.scaled_size(Vector2(30, 30))
 			var style := StyleBoxFlat.new()
 			style.bg_color = fill if filled.has("%d,%d" % [x, y]) else Color("#E8F4F8")
 			style.border_color = fill.darkened(0.2)

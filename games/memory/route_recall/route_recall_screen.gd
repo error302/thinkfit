@@ -54,7 +54,7 @@ func _build_cells() -> void:
 		for c in range(_cols):
 			var idx := r * _cols + c
 			var btn := Button.new()
-			btn.custom_minimum_size = Vector2(58, 58)
+			btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(58, 58))
 			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			btn.focus_mode = Control.FOCUS_NONE
 			btn.add_theme_font_size_override("font_size", ThemeManager.scaled(20))

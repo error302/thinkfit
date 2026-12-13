@@ -32,11 +32,11 @@ func build_ui() -> void:
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_status_label)
 	var respond := ThemeManager.make_button("RESPOND", ThemeManager.dept_color("focus"), Color.WHITE, 24)
-	respond.custom_minimum_size = Vector2(0, 76)
+	respond.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 76))
 	respond.pressed.connect(_on_respond)
 	_stack.add_child(respond)
 	var ignore := ThemeManager.make_button("Wait (ignore)", Color("#E8EBF7"), ThemeManager.ink())
-	ignore.custom_minimum_size = Vector2(0, 56)
+	ignore.custom_minimum_size = ThemeManager.scaled_size(Vector2(0, 56))
 	ignore.pressed.connect(_on_ignore)
 	_stack.add_child(ignore)
 	_next_signal()
