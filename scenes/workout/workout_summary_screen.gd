@@ -1,48 +1,16 @@
 class_name WorkoutSummaryScreen
-extends Control
+extends WorkoutScreenBase
 
-signal back_to_home
 signal practice_again
 signal train_zone(dept_id: String)
 
-var _root: VBoxContainer
 
-
-func show_screen() -> void:
-	for child in get_children():
-		child.queue_free()
-	_root = VBoxContainer.new()
-	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_theme_constant_override("separation", 0)
-	add_child(_root)
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_root.add_child(scroll)
-	var body := VBoxContainer.new()
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 14)
-	scroll.add_child(body)
-	_add_margins(body)
-
-
-func _add_margins(parent: VBoxContainer) -> void:
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 18)
-	margin.add_theme_constant_override("margin_right", 18)
-	margin.add_theme_constant_override("margin_top", 18)
-	margin.add_theme_constant_override("margin_bottom", 18)
-	parent.add_child(margin)
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 16)
-	margin.add_child(stack)
-
+func build_content(stack: VBoxContainer) -> void:
 	stack.add_child(ThemeManager.make_label("Workout complete 🎉", 28, ThemeManager.INK, true))
 	stack.add_child(ThemeManager.make_label("Well done. Here is your summary.", 15, ThemeManager.INK_SOFT))
 
 	var stats := WorkoutManager.summary_stats()
-	var workout := WorkoutManager.get_workout()
-	var results: Array = workout.get("results", [])
+	var results: Array = (WorkoutManager.ensure_today().get("results", []) as Array)
 
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", ThemeManager.card_style(20, Color("#EEF6EE"), Color("#9AD1A5")))
@@ -65,7 +33,6 @@ func _add_margins(parent: VBoxContainer) -> void:
 		stack.add_child(ThemeManager.make_label("Exercises", 20, ThemeManager.INK, true))
 		for i in range(results.size()):
 			var entry: Dictionary = results[i]
-			var dept_id := String(entry.get("department", "arithmetic"))
 			var status_text := "Done ✓" if String(entry.get("status", "")) != "skipped" else "Skipped"
 			var line := "%d. %s — %s" % [i + 1, String(entry.get("name", "Exercise")), status_text]
 			if String(entry.get("status", "")) != "skipped":

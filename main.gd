@@ -8,8 +8,6 @@ var _nav_buttons: Dictionary = {}
 var _current_tab := "home"
 var _splash_done := false
 var _workout_active := false
-var _game_screen: Control
-var _workout_xp_pending := 0
 
 
 func _ready() -> void:
@@ -108,8 +106,6 @@ func _update_nav_highlight() -> void:
 
 func _show_tab(tab_id: String) -> void:
 	_workout_active = false
-	_workout_xp_pending = 0
-	_game_screen = null
 	_current_tab = tab_id
 	_update_nav_highlight()
 	for child in _content.get_children():
@@ -140,28 +136,26 @@ func _show_tab(tab_id: String) -> void:
 			_open_department(dept_id)
 		)
 	if screen.has_signal("start_workout"):
-		screen.start_workout.connect(func(difficulty: int) -> void:
-			_start_workout(difficulty)
+		screen.start_workout.connect(func() -> void:
+			_start_workout()
 		)
 
 
 func _open_game(game_id: String, dept_id: String, difficulty: int) -> void:
-	_launch_game(game_id, dept_id, difficulty)
+	_launch_game(_make_game_screen(game_id) as GameScreenBase, dept_id, difficulty)
 
 
 func _open_department(_dept_id: String) -> void:
 	_show_tab("train")
 
 
-func _start_workout(_difficulty: int) -> void:
+func _start_workout() -> void:
 	WorkoutManager.ensure_today()
 	_show_workout_preview()
 
 
 func _show_workout_preview() -> void:
 	_workout_active = false
-	_workout_xp_pending = 0
-	_game_screen = null
 	for child in _content.get_children():
 		child.queue_free()
 	var screen := WorkoutPreviewScreen.new()
@@ -175,13 +169,10 @@ func _show_workout_preview() -> void:
 
 func _begin_workout_run() -> void:
 	_workout_active = true
-	_workout_xp_pending = 0
-	_game_screen = null
 	_run_workout_item()
 
 
 func _run_workout_item() -> void:
-	_workout_xp_pending = 0
 	if WorkoutManager.mark_finished_if_all_resolved():
 		_show_workout_summary()
 		return
@@ -189,19 +180,16 @@ func _run_workout_item() -> void:
 	if item.is_empty():
 		_show_workout_summary()
 		return
-	var idx := WorkoutManager.current_index()
-	var total := WorkoutManager.total_exercises()
-	_launch_game(String(item.get("game_id", "")), String(item.get("department", "arithmetic")), int(item.get("difficulty", 0)), true, "%d of %d · Daily workout" % [idx + 1, total], "Next exercise →" if idx + 1 < total else "See summary →")
+	var game := _make_game_screen(String(item.get("game_id", ""))) as GameScreenBase
+	game.workout_mode = true
+	game.workout_label = "%d of %d · Daily workout" % [WorkoutManager.current_index() + 1, WorkoutManager.total_exercises()]
+	game.workout_next_text = "See summary →" if WorkoutManager.current_index() + 1 >= WorkoutManager.total_exercises() else "Next exercise →"
+	_launch_game(game, String(item.get("department", "arithmetic")), int(item.get("difficulty", 0)))
 
 
 func _workout_on_session_finished(result: Dictionary) -> void:
 	var xp_gain := AppState.record_result(result)
-	_workout_xp_pending = xp_gain
-	if WorkoutManager.record_item_result(result, xp_gain):
-		return
-	# Fallback: game finished out of queue order or the queue was reset.
-	# Try once more after a frame so a fresh queue can accept it.
-	_workout_xp_pending = xp_gain
+	WorkoutManager.record_item_result(result, xp_gain)
 
 
 func _workout_skip_current() -> void:
@@ -211,8 +199,6 @@ func _workout_skip_current() -> void:
 
 func _show_workout_summary() -> void:
 	_workout_active = false
-	_workout_xp_pending = 0
-	_game_screen = null
 	for child in _content.get_children():
 		child.queue_free()
 	var screen := WorkoutSummaryScreen.new()
@@ -231,9 +217,6 @@ func _show_workout_summary() -> void:
 
 
 func _exit_workout_to_home() -> void:
-	_workout_active = false
-	_workout_xp_pending = 0
-	_game_screen = null
 	_show_tab("home")
 
 
@@ -267,37 +250,23 @@ func _make_game_screen(game_id: String) -> Control:
 
 
 func open_game(game_id: String, dept_id: String, difficulty: int) -> void:
-	_launch_game(game_id, dept_id, difficulty)
+	_open_game(game_id, dept_id, difficulty)
 
 
-func _launch_game(game_id: String, dept_id: String, difficulty: int, in_workout: bool = false, workout_label: String = "", next_text: String = "Next exercise →") -> void:
+func _launch_game(screen: GameScreenBase, dept_id: String, difficulty: int) -> void:
 	for child in _content.get_children():
 		child.queue_free()
-	var screen: Control = _make_game_screen(game_id)
-	if in_workout and screen is GameScreenBase:
-		(screen as GameScreenBase).workout_mode = true
-		(screen as GameScreenBase).workout_label = workout_label
-		(screen as GameScreenBase).workout_next_text = next_text
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_content.add_child(screen)
-	_game_screen = screen
-	if screen.has_method("start_game"):
-		screen.call("start_game", dept_id, difficulty)
-	elif screen.has_method("show_screen"):
-		screen.show_screen()
-	if screen.has_signal("back_pressed"):
-		screen.back_pressed.connect(func() -> void: _show_tab("train"))
-	if screen.has_signal("session_finished"):
-		screen.session_finished.connect(func(result: Dictionary) -> void:
-			if _workout_active:
-				_workout_on_session_finished(result)
-			else:
-				AppState.record_result(result)
-		)
-	if in_workout:
-		if screen.has_signal("workout_next_pressed"):
-			screen.workout_next_pressed.connect(func() -> void: _run_workout_item())
-		if screen.has_signal("workout_skip_pressed"):
-			screen.workout_skip_pressed.connect(func() -> void: _workout_skip_current())
-		if screen.has_signal("workout_end_pressed"):
-			screen.workout_end_pressed.connect(func() -> void: _exit_workout_to_home())
+	screen.start_game(dept_id, difficulty)
+	screen.back_pressed.connect(func() -> void: _show_tab("train"))
+	screen.session_finished.connect(func(result: Dictionary) -> void:
+		if screen.workout_mode:
+			_workout_on_session_finished(result)
+		else:
+			AppState.record_result(result)
+	)
+	if screen.workout_mode:
+		screen.workout_next_pressed.connect(func() -> void: _run_workout_item())
+		screen.workout_skip_pressed.connect(func() -> void: _workout_skip_current())
+		screen.workout_end_pressed.connect(func() -> void: _exit_workout_to_home())

@@ -1,50 +1,17 @@
 class_name WorkoutPreviewScreen
-extends Control
+extends WorkoutScreenBase
 
 signal begin_workout
-signal changed_short
-signal back_to_home
-
-var _root: VBoxContainer
 
 
-func show_screen() -> void:
-	for child in get_children():
-		child.queue_free()
-	_root = VBoxContainer.new()
-	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_theme_constant_override("separation", 0)
-	add_child(_root)
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_root.add_child(scroll)
-	var body := VBoxContainer.new()
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 14)
-	scroll.add_child(body)
-	_add_margins(body)
-
-
-func _add_margins(parent: VBoxContainer) -> void:
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 18)
-	margin.add_theme_constant_override("margin_right", 18)
-	margin.add_theme_constant_override("margin_top", 18)
-	margin.add_theme_constant_override("margin_bottom", 18)
-	parent.add_child(margin)
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 16)
-	margin.add_child(stack)
-
+func build_content(stack: VBoxContainer) -> void:
 	stack.add_child(ThemeManager.make_label("Today's workout", 28, ThemeManager.INK, true))
 	stack.add_child(ThemeManager.make_label("A short mixed session made for you. Works fully offline.", 15, ThemeManager.INK_SOFT))
 
-	var workout := WorkoutManager.get_workout()
+	var workout := WorkoutManager.ensure_today()
 	var queue: Array = workout.get("queue", [])
 	var results: Array = workout.get("results", [])
 	var finished := bool(workout.get("finished", false))
-	var started := WorkoutManager.is_started()
 
 	if queue.is_empty():
 		stack.add_child(ThemeManager.make_label("No exercises could be prepared. Please try again.", 16, ThemeManager.INK))
@@ -65,8 +32,8 @@ func _add_margins(parent: VBoxContainer) -> void:
 				done_line = "Up next"
 			stack.add_child(_exercise_card(item, i + 1, done_line))
 
-	var stats := WorkoutManager.summary_stats()
 	if finished:
+		var stats := WorkoutManager.summary_stats()
 		var done_panel := PanelContainer.new()
 		done_panel.add_theme_stylebox_override("panel", ThemeManager.card_style(20, Color("#EEF6EE"), Color("#9AD1A5")))
 		var done_box := VBoxContainer.new()
@@ -79,7 +46,7 @@ func _add_margins(parent: VBoxContainer) -> void:
 	var start_text := "Start workout"
 	if finished:
 		start_text = "Start another workout"
-	elif started:
+	elif int(workout.get("index", 0)) > 0:
 		start_text = "Continue workout"
 	var start_btn := ThemeManager.make_button(start_text, ThemeManager.BRAND_BLUE)
 	start_btn.pressed.connect(func() -> void:
@@ -106,16 +73,12 @@ func _exercise_card(item: Dictionary, number: int, done_line: String) -> Control
 	var box := HBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	card.add_child(box)
-
-	var chip := ThemeManager.make_chip(String(item.get("icon", "●")), color)
-	box.add_child(chip)
-
+	box.add_child(ThemeManager.make_chip(String(item.get("icon", "●")), color))
 	var texts := VBoxContainer.new()
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texts.add_theme_constant_override("separation", 2)
 	texts.add_child(ThemeManager.make_label("%d. %s" % [number, String(item.get("name", "Exercise"))], 17, ThemeManager.INK, true))
-	var dept_name := String(ThemeManager.DEPARTMENT_NAMES.get(dept_id, dept_id))
-	var line := "%s · Difficulty %d" % [dept_name, int(item.get("difficulty", 0)) + 1]
+	var line := "%s · Difficulty %d" % [String(ThemeManager.DEPARTMENT_NAMES.get(dept_id, dept_id)), int(item.get("difficulty", 0)) + 1]
 	if done_line != "":
 		line += " · " + done_line
 	texts.add_child(ThemeManager.make_label(line, 14, ThemeManager.INK_SOFT))

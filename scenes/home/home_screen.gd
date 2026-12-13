@@ -3,7 +3,7 @@ extends Control
 
 signal open_game(game_id: String, dept_id: String, difficulty: int)
 signal open_department(dept_id: String)
-signal start_workout(difficulty: int)
+signal start_workout
 
 var _root: VBoxContainer
 
@@ -52,7 +52,7 @@ func _add_margins(parent: VBoxContainer) -> void:
 	var workout_box := VBoxContainer.new()
 	workout_box.add_theme_constant_override("separation", 8)
 	workout.add_child(workout_box)
-	var workout_state := WorkoutManager.get_workout()
+	var workout_state := WorkoutManager.ensure_today()
 	var w_finished := bool(workout_state.get("finished", false))
 	var w_results: Array = workout_state.get("results", [])
 	var w_index := int(workout_state.get("index", 0))
@@ -63,7 +63,7 @@ func _add_margins(parent: VBoxContainer) -> void:
 		w_label = "Today's workout is complete ✓"
 		w_button = "Start another workout"
 	elif w_index > 0 or not w_results.is_empty():
-		w_label = "Exercise %d of %d · %d XP so far" % [mini(w_index + 1, w_total), w_total, int(workout_state.get("xp_total", 0))]
+		w_label = "Exercise %d of %d · %d XP so far" % [mini(w_index + 1, w_total), w_total, WorkoutManager.summary_stats()["xp_total"]]
 		w_button = "Continue Workout"
 	workout_box.add_child(ThemeManager.make_label("DAILY WORKOUT", 12, Color(1, 1, 1, 0.75), true))
 	workout_box.add_child(ThemeManager.make_label("Train your mind", 26, Color.WHITE, true))
@@ -71,7 +71,7 @@ func _add_margins(parent: VBoxContainer) -> void:
 	var start_btn := ThemeManager.make_button(w_button, Color.WHITE, ThemeManager.BRAND_BLUE)
 	start_btn.pressed.connect(func() -> void:
 		AudioManager.play_click()
-		start_workout.emit(AppState.adaptive_level("arithmetic"))
+		start_workout.emit()
 	)
 	workout_box.add_child(start_btn)
 

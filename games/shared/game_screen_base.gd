@@ -13,7 +13,6 @@ var workout_mode := false
 var workout_label := ""
 var workout_next_text := "Next exercise →"
 var _recorded := false
-var _last_result: Dictionary = {}
 var _start_msec := 0
 
 
@@ -49,7 +48,6 @@ func finish_session(correct: int, attempts: int, hints: int, completed: bool, ga
 		"duration_sec": elapsed_seconds(),
 		"difficulty": difficulty,
 	}
-	_last_result = result
 	session_finished.emit(result)
 	return result
 
@@ -57,12 +55,9 @@ func finish_session(correct: int, attempts: int, hints: int, completed: bool, ga
 func make_again_button(text: String, color: Color) -> Button:
 	var btn := ThemeManager.make_button(text if not workout_mode else "Play again (not in workout)", color)
 	btn.pressed.connect(func() -> void:
-		if workout_mode:
-			workout_mode = false
-			# Replay outside the workout so it cannot count toward the queue.
-			start_game(department_id, difficulty)
-		else:
-			start_game(department_id, difficulty)
+		# A replay is free training, never part of the workout queue.
+		workout_mode = false
+		start_game(department_id, difficulty)
 	)
 	return btn
 

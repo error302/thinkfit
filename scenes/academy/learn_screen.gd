@@ -3,7 +3,7 @@ extends Control
 
 signal open_game(game_id: String, dept_id: String, difficulty: int)
 signal open_department(dept_id: String)
-signal start_workout(difficulty: int)
+signal start_workout
 
 const LESSONS := [
 	{"title": "Addition strategies", "dept": "arithmetic", "body": "Split numbers into friendly parts. 27 + 48 = 27 + 50 − 2 = 75. Rounding up, then adjusting back, is faster than column addition for many sums.", "game": "math_grid"},

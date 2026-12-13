@@ -3,7 +3,7 @@ extends Control
 
 signal open_game(game_id: String, dept_id: String, difficulty: int)
 signal open_department(dept_id: String)
-signal start_workout(difficulty: int)
+signal start_workout
 
 
 func show_screen() -> void:

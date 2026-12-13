@@ -1,10 +1,8 @@
 extends Node
-## Daily workout queue (spec section 12).
-## Builds a short mixed session from the player's own stats, saves the queue
-## and every result in the profile, and works fully offline.
+## Daily workout queue (spec section 12). Works fully offline.
 ## The queue lives in AppState.profile["daily_workout"] so it survives restarts.
-
-signal workout_changed
+## Index in the queue == results.size() at all times; moving the index forward
+## is the only guard needed against double records.
 
 const DEPARTMENTS := ["arithmetic", "memory", "logic", "critical", "focus", "spatial"]
 const EXERCISES_PER_WORKOUT := 4
@@ -20,36 +18,21 @@ func ensure_today() -> Dictionary:
 	return workout
 
 
-func get_workout() -> Dictionary:
-	return ensure_today()
-
-
 func _generate(today: String) -> Dictionary:
-	# Pick the four zones that need work most: least played first, then weakest
-	# accuracy. Selection loop over six departments is trivial and clear.
-	var remaining: Array = DEPARTMENTS.duplicate()
-	var chosen: Array = []
-	for pick in range(EXERCISES_PER_WORKOUT):
-		var best := ""
-		var best_score := -1000000.0
-		for dept_id in remaining:
-			var dept := AppState.get_department(dept_id)
-			var played := int(dept.get("played", 0))
-			var accuracy := AppState.department_accuracy(dept_id)
-			var score := (1.0 - accuracy) * 40.0 + float(maxi(0, 12 - played)) * 3.0
-			if played == 0:
-				score += 50.0
-			if score > best_score:
-				best_score = score
-				best = dept_id
-		if best == "":
-			break
-		chosen.append(best)
-		remaining.erase(best)
+	# Rank zones by need: weak accuracy and little practice score highest.
+	var scored: Array = []
+	for dept_id in DEPARTMENTS:
+		var played := int(AppState.get_department(dept_id).get("played", 0))
+		var score := (1.0 - AppState.department_accuracy(dept_id)) * 40.0 + float(maxi(0, 12 - played)) * 3.0
+		if played == 0:
+			score += 50.0
+		scored.append({"dept": dept_id, "score": score})
+	scored.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["score"]) > float(b["score"]))
 
 	var queue: Array = []
 	var workouts_done := int(AppState.profile.get("workouts_completed", 0))
-	for dept_id in chosen:
+	for i in range(mini(EXERCISES_PER_WORKOUT, scored.size())):
+		var dept_id := String(scored[i]["dept"])
 		var games: Array = TrainScreen.GAMES.get(dept_id, [])
 		if games.is_empty():
 			continue
@@ -62,16 +45,7 @@ func _generate(today: String) -> Dictionary:
 			"department": dept_id,
 			"difficulty": clampi(AppState.adaptive_level(dept_id) - 1, 0, 6),
 		})
-	return {
-		"date": today,
-		"status": "in_progress",
-		"finished": false,
-		"index": 0,
-		"queue": queue,
-		"results": [],
-		"recorded": {},
-		"xp_total": 0,
-	}
+	return {"date": today, "finished": false, "index": 0, "queue": queue, "results": []}
 
 
 func current_index() -> int:
@@ -91,55 +65,24 @@ func current_item() -> Dictionary:
 	return queue[idx]
 
 
-func is_finished() -> bool:
-	return bool(ensure_today().get("finished", false))
-
-
-func all_resolved() -> bool:
-	return current_index() >= total_exercises()
-
-
-func is_started() -> bool:
-	var workout := ensure_today()
-	return int(workout.get("index", 0)) > 0 or not (workout.get("results", []) as Array).is_empty()
-
-
 func _save_workout(workout: Dictionary) -> void:
 	AppState.profile["daily_workout"] = workout
 	AppState.save()
-	workout_changed.emit()
-
-
-func can_accept(result: Dictionary) -> bool:
-	var workout := ensure_today()
-	var queue: Array = workout.get("queue", [])
-	var idx := int(workout.get("index", 0))
-	if idx < 0 or idx >= queue.size():
-		return false
-	var recorded: Dictionary = workout.get("recorded", {})
-	if recorded.has(str(idx)):
-		return false
-	return String(result.get("game_id", "")) == String(queue[idx].get("game_id", ""))
+	AppState.profile_changed.emit()
 
 
 func record_item_result(result: Dictionary, xp_gain: int) -> bool:
-	# AppState.record_result has already stored XP/stats. Here we only store the
-	# workout entry, once per exercise, and move the queue forward. The game
-	# id must match the queued exercise so replays after finishing cannot be
-	# counted twice.
+	# AppState.record_result already stored XP/stats. The game id must match
+	# the queued exercise, and the index moves forward, so each exercise
+	# is recorded at most once.
 	var workout := ensure_today()
 	var queue: Array = workout.get("queue", [])
 	var idx := int(workout.get("index", 0))
 	if idx < 0 or idx >= queue.size():
-		return false
-	var recorded: Dictionary = workout.get("recorded", {})
-	if recorded.has(str(idx)):
 		return false
 	var item: Dictionary = queue[idx]
 	if String(result.get("game_id", "")) != String(item.get("game_id", "")):
 		return false
-	recorded[str(idx)] = true
-	workout["recorded"] = recorded
 	var entry: Dictionary = item.duplicate()
 	entry["status"] = "done"
 	entry["correct"] = int(result.get("correct", 0))
@@ -151,59 +94,50 @@ func record_item_result(result: Dictionary, xp_gain: int) -> bool:
 	var results: Array = workout.get("results", [])
 	results.append(entry)
 	workout["results"] = results
-	workout["xp_total"] = int(workout.get("xp_total", 0)) + maxi(xp_gain, 0)
 	workout["index"] = idx + 1
 	_save_workout(workout)
 	return true
 
 
-func skip_current() -> Dictionary:
+func skip_current() -> void:
 	var workout := ensure_today()
 	var queue: Array = workout.get("queue", [])
 	var idx := int(workout.get("index", 0))
 	if idx < 0 or idx >= queue.size():
-		return {}
-	var recorded: Dictionary = workout.get("recorded", {})
-	if not recorded.has(str(idx)):
-		recorded[str(idx)] = true
-		workout["recorded"] = recorded
-		var entry: Dictionary = (queue[idx] as Dictionary).duplicate()
-		entry["status"] = "skipped"
-		entry["correct"] = 0
-		entry["attempts"] = 0
-		entry["hints"] = 0
-		entry["completed"] = false
-		entry["duration_sec"] = 0.0
-		entry["xp"] = 0
-		var results: Array = workout.get("results", [])
-		results.append(entry)
-		workout["results"] = results
+		return
+	var entry: Dictionary = (queue[idx] as Dictionary).duplicate()
+	entry["status"] = "skipped"
+	entry["correct"] = 0
+	entry["attempts"] = 0
+	entry["hints"] = 0
+	entry["completed"] = false
+	entry["duration_sec"] = 0.0
+	entry["xp"] = 0
+	var results: Array = workout.get("results", [])
+	results.append(entry)
+	workout["results"] = results
 	workout["index"] = idx + 1
 	_save_workout(workout)
-	return current_item()
 
 
 func mark_finished_if_all_resolved() -> bool:
 	var workout := ensure_today()
 	if bool(workout.get("finished", false)):
 		return true
-	if not all_resolved():
+	if int(workout.get("index", 0)) < (workout.get("queue", []) as Array).size():
 		return false
 	workout["finished"] = true
-	workout["status"] = "finished"
 	AppState.profile["daily_workout"] = workout
 	# Counts the workout once and unlocks the workout achievements.
 	AppState.record_workout_completed()
-	workout_changed.emit()
 	return true
 
 
 func start_again() -> Dictionary:
-	# Fresh queue for the same day when the player chooses another workout.
 	var workout := _generate(Time.get_date_string_from_system())
 	AppState.profile["daily_workout"] = workout
 	AppState.save()
-	workout_changed.emit()
+	AppState.profile_changed.emit()
 	return workout
 
 
@@ -216,6 +150,7 @@ func summary_stats() -> Dictionary:
 	var attempts := 0
 	var hints := 0
 	var duration := 0.0
+	var xp_total := 0
 	for entry in results:
 		if String(entry.get("status", "")) == "skipped":
 			skipped += 1
@@ -225,14 +160,8 @@ func summary_stats() -> Dictionary:
 		attempts += int(entry.get("attempts", 0))
 		hints += int(entry.get("hints", 0))
 		duration += float(entry.get("duration_sec", 0.0))
-	var accuracy := 0.0
-	if attempts > 0:
-		accuracy = float(correct) / float(attempts)
-	var departments_done: Dictionary = {}
-	for entry in results:
-		var dept := String(entry.get("department", ""))
-		if dept != "" and String(entry.get("status", "")) != "skipped":
-			departments_done[dept] = true
+		xp_total += int(entry.get("xp", 0))
+	var accuracy := float(correct) / float(attempts) if attempts > 0 else 0.0
 	return {
 		"finished": bool(workout.get("finished", false)),
 		"done": done,
@@ -242,9 +171,8 @@ func summary_stats() -> Dictionary:
 		"hints": hints,
 		"accuracy": accuracy,
 		"duration_sec": duration,
-		"xp_total": int(workout.get("xp_total", 0)),
+		"xp_total": xp_total,
 		"total": (workout.get("queue", []) as Array).size(),
-		"departments_done": departments_done.keys(),
 	}
 
 
@@ -253,8 +181,7 @@ func weakest_department() -> String:
 	var best := ""
 	var best_accuracy := 2.0
 	for dept_id in DEPARTMENTS:
-		var dept := AppState.get_department(dept_id)
-		if int(dept.get("played", 0)) <= 0:
+		if int(AppState.get_department(dept_id).get("played", 0)) <= 0:
 			continue
 		var accuracy := AppState.department_accuracy(dept_id)
 		if accuracy < best_accuracy:
