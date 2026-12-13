@@ -6,13 +6,17 @@ signal session_finished(result: Dictionary)
 signal workout_next_pressed
 signal workout_skip_pressed
 signal workout_end_pressed
+signal workout_replay_started
+signal workout_replay_finished
 
 var department_id := "arithmetic"
 var difficulty := 0
 var workout_mode := false
+var workout_replay := false
 var workout_game_id := ""
 var workout_label := ""
 var workout_next_text := "Next exercise →"
+var workout_resume_text := "Back to workout →"
 var _recorded := false
 var _session_ended := false
 var _start_msec := 0
@@ -25,6 +29,8 @@ func start_game(dept_id: String, diff: int) -> void:
 	_session_ended = false
 	# A fresh start is a new session. Workout identity must be set again
 	# by the caller before start_game, or the session is free training.
+	# make_again_button sets workout_replay before calling start_game, so
+	# go_to_workout() can restore Next/Skip/End routing for that replay.
 	workout_mode = false
 	workout_game_id = ""
 	_start_msec = Time.get_ticks_msec()
@@ -46,6 +52,7 @@ func finish_session(correct: int, attempts: int, hints: int, completed: bool, ga
 		return {}
 	_recorded = true
 	_session_ended = true
+	var was_replay := workout_replay
 	var result := {
 		"department": department_id,
 		"game_id": game_id,
@@ -55,23 +62,31 @@ func finish_session(correct: int, attempts: int, hints: int, completed: bool, ga
 		"completed": completed,
 		"duration_sec": elapsed_seconds(),
 		"difficulty": difficulty,
+		"workout_replay": was_replay,
 	}
 	session_finished.emit(result)
+	if was_replay:
+		workout_replay_finished.emit()
 	return result
 
 
 func make_again_button(text: String, color: Color) -> Button:
-	var btn := ThemeManager.make_button(text if not workout_mode else "Play again (not in workout)", color)
+	var in_workout := workout_mode and not workout_replay
+	var btn := ThemeManager.make_button(text if not in_workout else "Play again (not in workout)", color)
 	btn.pressed.connect(func() -> void:
-		# A replay is free training, never part of the workout queue.
-		# Leaving workout mode also disconnects the queue routing in main.
-		workout_mode = false
+		# A replay is practice only. It must never grant workout XP or
+		# advance the queue. workout_replay keeps the screen tied to the
+		# workout so Next/Skip/End stay reachable after the replay.
+		workout_replay = in_workout
 		start_game(department_id, difficulty)
+		if workout_replay:
+			workout_replay_started.emit()
 	)
 	return btn
 
 
 func make_header(title: String, subtitle: String) -> VBoxContainer:
+	var in_workout := workout_mode or workout_replay
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 16)
@@ -84,17 +99,17 @@ func make_header(title: String, subtitle: String) -> VBoxContainer:
 	margin.add_child(stack)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
-	var back := ThemeManager.make_button("← Leave" if workout_mode else "← Back", Color("#E8EBF7"), ThemeManager.INK)
+	var back := ThemeManager.make_button("← Leave" if in_workout else "← Back", Color("#E8EBF7"), ThemeManager.INK)
 	back.custom_minimum_size = Vector2(104, 48)
 	back.pressed.connect(func() -> void:
 		AudioManager.play_click()
-		if workout_mode:
+		if in_workout:
 			workout_end_pressed.emit()
 		else:
 			back_pressed.emit()
 	)
 	top.add_child(back)
-	if workout_mode:
+	if in_workout:
 		var skip_btn := ThemeManager.make_button("Skip →", Color("#E8EBF7"), ThemeManager.INK)
 		skip_btn.custom_minimum_size = Vector2(88, 48)
 		skip_btn.pressed.connect(func() -> void:
@@ -109,7 +124,7 @@ func make_header(title: String, subtitle: String) -> VBoxContainer:
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.add_child(ThemeManager.make_label(title, 24, ThemeManager.INK, true))
 	var subtitle_text := subtitle
-	if workout_mode and workout_label != "":
+	if in_workout and workout_label != "":
 		subtitle_text = "%s · %s" % [subtitle, workout_label]
 	titles.add_child(ThemeManager.make_label(subtitle_text, 13, ThemeManager.INK_SOFT))
 	top.add_child(titles)
@@ -130,7 +145,22 @@ func show_result_panel(stack: VBoxContainer, title: String, lines: Array, xp_tex
 		box.add_child(ThemeManager.make_label(xp_text, 15, ThemeManager.dept_color(department_id), true))
 	stack.add_child(panel)
 	AudioManager.play_complete()
-	if workout_mode:
+	if workout_replay:
+		# Replay result: no workout Next and no queue advance. Offer a way
+		# back to the queued exercise so Next/Skip stay reachable.
+		var back_btn := ThemeManager.make_button(workout_resume_text, ThemeManager.BRAND_BLUE)
+		back_btn.pressed.connect(func() -> void:
+			AudioManager.play_click()
+			workout_next_pressed.emit()
+		)
+		stack.add_child(back_btn)
+		var end_btn := ThemeManager.make_button("End workout", Color("#E8EBF7"), ThemeManager.INK)
+		end_btn.pressed.connect(func() -> void:
+			AudioManager.play_click()
+			workout_end_pressed.emit()
+		)
+		stack.add_child(end_btn)
+	elif workout_mode:
 		var next_btn := ThemeManager.make_button(workout_next_text, ThemeManager.BRAND_BLUE)
 		next_btn.pressed.connect(func() -> void:
 			AudioManager.play_click()

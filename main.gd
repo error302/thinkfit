@@ -191,9 +191,11 @@ func _run_workout_item() -> void:
 
 
 func _workout_on_session_finished(result: Dictionary) -> void:
-	# Only the queued exercise may grant XP/stats here. A replay (or any
-	# late/duplicate finish) must not duplicate rewards, so check the
-	# queue match before recording anything anywhere.
+	# A replay finish grants nothing: no XP, no stats, no queue move.
+	# Only the queued exercise itself may grant rewards here, so check
+	# the queue match before recording anything anywhere.
+	if bool(result.get("workout_replay", false)):
+		return
 	if not WorkoutManager.accepts_result(result):
 		return
 	var xp_gain := AppState.record_result(result)
@@ -272,6 +274,10 @@ func _launch_game(screen: GameScreenBase, dept_id: String, difficulty: int) -> v
 	screen.start_game(dept_id, difficulty)
 	screen.back_pressed.connect(func() -> void: _show_tab("train"))
 	screen.session_finished.connect(func(result: Dictionary) -> void:
+		if bool(result.get("workout_replay", false)):
+			# Replay: no workout XP, no stats, no queue move. The replay
+			# result panel offers Back to workout instead.
+			return
 		if screen.workout_mode:
 			_workout_on_session_finished(result)
 		else:
@@ -281,3 +287,10 @@ func _launch_game(screen: GameScreenBase, dept_id: String, difficulty: int) -> v
 		screen.workout_next_pressed.connect(func() -> void: _run_workout_item())
 		screen.workout_skip_pressed.connect(func() -> void: _workout_skip_current(screen))
 		screen.workout_end_pressed.connect(func() -> void: _exit_workout_to_home())
+		screen.workout_replay_started.connect(func() -> void:
+			# Replay started on this screen. The queue does not move.
+			# Next/Skip/End stay connected and work from the replay:
+			# Next returns to the queued exercise, Skip skips the queued
+			# exercise, End leaves the workout. Nothing to rewire here.
+			pass
+		)
