@@ -27,4 +27,5 @@
 
 ## Known limitations
 
-- Daily workout queue, localisation, and full accessibility application of text-scale/high-contrast are not implemented (see `DEVELOPMENT_STATUS.md`).
+- Daily workout queue (`autoload/workout_manager.gd` + `scenes/workout/`): queue and results live in `profile["daily_workout"]`; `GameScreenBase` gains workout mode (Skip/Next/End signals) and a shared `make_again_button` so replays cannot enter the queue.
+- Daily workout queue was listed as a limitation — now implemented; remaining limits: localisation and full accessibility application of text-scale/high-contrast (see `DEVELOPMENT_STATUS.md`).

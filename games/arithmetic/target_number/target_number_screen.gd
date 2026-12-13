@@ -208,8 +208,7 @@ func _on_check() -> void:
 			stars_for(_mistakes, _hints_used),
 			"You used %d of %d numbers to make %d." % [used_count, _numbers.size(), _target],
 		], "")
-		var again := ThemeManager.make_button("Play again", ThemeManager.dept_color("arithmetic"))
-		again.pressed.connect(func() -> void: start_game(department_id, difficulty))
+		var again := make_again_button("Play again", ThemeManager.dept_color("arithmetic"))
 		_stack.add_child(again)
 	else:
 		_mistakes += 1

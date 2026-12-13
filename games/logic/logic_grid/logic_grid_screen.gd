@@ -242,8 +242,7 @@ func _on_check() -> void:
 			stars_for(_mistakes, _hints_used),
 			"Ana — %s, %s · Ben — %s, %s · Cleo — %s, %s" % [_solution["Ana"]["pet"], _solution["Ana"]["color"], _solution["Ben"]["pet"], _solution["Ben"]["color"], _solution["Cleo"]["pet"], _solution["Cleo"]["color"]],
 		], "")
-		var again := ThemeManager.make_button("New puzzle", ThemeManager.dept_color("logic"))
-		again.pressed.connect(func() -> void: start_game(department_id, difficulty))
+		var again := make_again_button("New puzzle", ThemeManager.dept_color("logic"))
 		_stack.add_child(again)
 	else:
 		_mistakes += 1

@@ -128,8 +128,7 @@ func _on_pad(index: int) -> void:
 				stars_for(_mistakes, _hints_used),
 				"You reproduced a %d-step sequence." % _sequence.size(),
 			], "")
-			var again := ThemeManager.make_button("Play again", ThemeManager.dept_color("memory"))
-			again.pressed.connect(func() -> void: start_game(department_id, difficulty))
+			var again := make_again_button("Play again", ThemeManager.dept_color("memory"))
 			_stack.add_child(again)
 	else:
 		_mistakes += 1

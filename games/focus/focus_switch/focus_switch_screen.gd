@@ -126,8 +126,7 @@ func _win() -> void:
 		"Correct sorts: %d · Mistakes: %d" % [_score, _mistakes],
 		stars_for(_mistakes, _hints_used),
 	], "")
-	var again := ThemeManager.make_button("Play again", ThemeManager.dept_color("focus"))
-	again.pressed.connect(func() -> void: start_game(department_id, difficulty))
+	var again := make_again_button("Play again", ThemeManager.dept_color("focus"))
 	_stack.add_child(again)
 	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())

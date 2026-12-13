@@ -121,8 +121,7 @@ func _on_check() -> void:
 			"Rule: " + _rule_text,
 			"The next number is %d." % _answer,
 		], "")
-		var again := ThemeManager.make_button("Next sequence", ThemeManager.dept_color("arithmetic"))
-		again.pressed.connect(func() -> void: start_game(department_id, difficulty))
+		var again := make_again_button("Next sequence", ThemeManager.dept_color("arithmetic"))
 		_stack.add_child(again)
 	else:
 		_mistakes += 1

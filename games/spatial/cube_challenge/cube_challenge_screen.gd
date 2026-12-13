@@ -65,8 +65,7 @@ func _on_choice(idx: int, q: Dictionary) -> void:
 			stars_for(_mistakes, _hints_used),
 			String(q.get("why", "")),
 		], "")
-		var again := ThemeManager.make_button("Next question", ThemeManager.dept_color("spatial"))
-		again.pressed.connect(func() -> void: start_game(department_id, difficulty))
+		var again := make_again_button("Next question", ThemeManager.dept_color("spatial"))
 		_stack.add_child(again)
 		var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
 		back_btn.pressed.connect(func() -> void: back_pressed.emit())

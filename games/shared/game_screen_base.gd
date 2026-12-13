@@ -3,10 +3,17 @@ extends Control
 
 signal back_pressed
 signal session_finished(result: Dictionary)
+signal workout_next_pressed
+signal workout_skip_pressed
+signal workout_end_pressed
 
 var department_id := "arithmetic"
 var difficulty := 0
+var workout_mode := false
+var workout_label := ""
+var workout_next_text := "Next exercise →"
 var _recorded := false
+var _last_result: Dictionary = {}
 var _start_msec := 0
 
 
@@ -42,8 +49,22 @@ func finish_session(correct: int, attempts: int, hints: int, completed: bool, ga
 		"duration_sec": elapsed_seconds(),
 		"difficulty": difficulty,
 	}
+	_last_result = result
 	session_finished.emit(result)
 	return result
+
+
+func make_again_button(text: String, color: Color) -> Button:
+	var btn := ThemeManager.make_button(text if not workout_mode else "Play again (not in workout)", color)
+	btn.pressed.connect(func() -> void:
+		if workout_mode:
+			workout_mode = false
+			# Replay outside the workout so it cannot count toward the queue.
+			start_game(department_id, difficulty)
+		else:
+			start_game(department_id, difficulty)
+	)
+	return btn
 
 
 func make_header(title: String, subtitle: String) -> VBoxContainer:
@@ -59,17 +80,31 @@ func make_header(title: String, subtitle: String) -> VBoxContainer:
 	margin.add_child(stack)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
-	var back := ThemeManager.make_button("← Back", Color("#E8EBF7"), ThemeManager.INK)
+	var back := ThemeManager.make_button("← Leave" if workout_mode else "← Back", Color("#E8EBF7"), ThemeManager.INK)
 	back.custom_minimum_size = Vector2(104, 48)
 	back.pressed.connect(func() -> void:
 		AudioManager.play_click()
-		back_pressed.emit()
+		if workout_mode:
+			workout_end_pressed.emit()
+		else:
+			back_pressed.emit()
 	)
 	top.add_child(back)
+	if workout_mode:
+		var skip_btn := ThemeManager.make_button("Skip →", Color("#E8EBF7"), ThemeManager.INK)
+		skip_btn.custom_minimum_size = Vector2(88, 48)
+		skip_btn.pressed.connect(func() -> void:
+			AudioManager.play_click()
+			workout_skip_pressed.emit()
+		)
+		top.add_child(skip_btn)
 	var titles := VBoxContainer.new()
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.add_child(ThemeManager.make_label(title, 24, ThemeManager.INK, true))
-	titles.add_child(ThemeManager.make_label(subtitle, 13, ThemeManager.INK_SOFT))
+	var subtitle_text := subtitle
+	if workout_mode and workout_label != "":
+		subtitle_text = "%s · %s" % [subtitle, workout_label]
+	titles.add_child(ThemeManager.make_label(subtitle_text, 13, ThemeManager.INK_SOFT))
 	top.add_child(titles)
 	stack.add_child(top)
 	return stack
@@ -86,9 +121,21 @@ func show_result_panel(stack: VBoxContainer, title: String, lines: Array, xp_tex
 		box.add_child(ThemeManager.make_label(String(line), 15, ThemeManager.INK))
 	if xp_text != "":
 		box.add_child(ThemeManager.make_label(xp_text, 15, ThemeManager.dept_color(department_id), true))
-	# Buttons row: the caller adds its own next/back actions below.
 	stack.add_child(panel)
 	AudioManager.play_complete()
+	if workout_mode:
+		var next_btn := ThemeManager.make_button(workout_next_text, ThemeManager.BRAND_BLUE)
+		next_btn.pressed.connect(func() -> void:
+			AudioManager.play_click()
+			workout_next_pressed.emit()
+		)
+		stack.add_child(next_btn)
+		var end_btn := ThemeManager.make_button("End workout", Color("#E8EBF7"), ThemeManager.INK)
+		end_btn.pressed.connect(func() -> void:
+			AudioManager.play_click()
+			workout_end_pressed.emit()
+		)
+		stack.add_child(end_btn)
 
 
 func scroll_stack(parent_stack: VBoxContainer) -> VBoxContainer:

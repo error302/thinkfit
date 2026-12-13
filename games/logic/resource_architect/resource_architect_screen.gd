@@ -146,8 +146,7 @@ func _on_check() -> void:
 			"Fuel used: %d of %d (nearest-first route: %d)" % [cost, _fuel_budget, _greedy_cost()],
 			stars_for(_mistakes, _hints_used),
 		], "")
-		var again := ThemeManager.make_button("New route", ThemeManager.dept_color("logic"))
-		again.pressed.connect(func() -> void: start_game(department_id, difficulty))
+		var again := make_again_button("New route", ThemeManager.dept_color("logic"))
 		_stack.add_child(again)
 	else:
 		_mistakes += 1

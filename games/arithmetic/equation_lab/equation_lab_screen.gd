@@ -139,8 +139,7 @@ func _on_answer(value: Variant) -> void:
 			stars_for(_mistakes, _hints_used),
 			"The correct answer was %s." % str(_answer),
 		], "")
-		var again := ThemeManager.make_button("Next equation", ThemeManager.dept_color("arithmetic"))
-		again.pressed.connect(func() -> void: start_game(department_id, difficulty))
+		var again := make_again_button("Next equation", ThemeManager.dept_color("arithmetic"))
 		_stack.add_child(again)
 	else:
 		_mistakes += 1

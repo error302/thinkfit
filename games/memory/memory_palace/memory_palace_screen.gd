@@ -119,8 +119,7 @@ func _finish() -> void:
 		"You answered %d of %d questions correctly. Mistakes: %d." % [_correct_count, total, _mistakes],
 		stars_for(_mistakes, _hints_used),
 	], "")
-	var again := ThemeManager.make_button("Another room", ThemeManager.dept_color("memory"))
-	again.pressed.connect(func() -> void: start_game(department_id, difficulty))
+	var again := make_again_button("Another room", ThemeManager.dept_color("memory"))
 	_stack.add_child(again)
 	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())

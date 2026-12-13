@@ -445,8 +445,7 @@ func _complete() -> void:
 		"Time: %d:%02d · Mistakes: %d · Hints: %d" % [_seconds / 60, _seconds % 60, _mistakes, _hints_used],
 		"Difficulty: %s" % String(_puzzle.get("difficulty_name", "")),
 	], "+%d XP (added to your total)" % maxi(xp, 0))
-	var again := ThemeManager.make_button("Play another puzzle", ThemeManager.dept_color("arithmetic"))
-	again.pressed.connect(func() -> void: start_game(department_id, difficulty))
+	var again := make_again_button("Play another puzzle", ThemeManager.dept_color("arithmetic"))
 	_stack.add_child(again)
 	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())

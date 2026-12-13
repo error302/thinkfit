@@ -107,8 +107,7 @@ func _on_choice(idx: int, case_data: Dictionary) -> void:
 			stars_for(_mistakes, _hints_used),
 			String(case_data.get("why", "")),
 		], "")
-		var again := ThemeManager.make_button("Next case", ThemeManager.dept_color("critical"))
-		again.pressed.connect(func() -> void: start_game(department_id, difficulty))
+		var again := make_again_button("Next case", ThemeManager.dept_color("critical"))
 		_stack.add_child(again)
 		var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
 		back_btn.pressed.connect(func() -> void: back_pressed.emit())
