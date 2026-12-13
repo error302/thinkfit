@@ -67,7 +67,7 @@ func build_ui() -> void:
 		_status = ThemeManager.make_label("Could not build a puzzle just now. Tap Try again.", 16, ThemeManager.ink())
 		_stack.add_child(_status)
 		var retry := ThemeManager.make_button("Try again", ThemeManager.dept_color("arithmetic"))
-		retry.pressed.connect(func() -> void: _restart_keep_workout())
+		retry.pressed.connect(func() -> void: start_game(department_id, difficulty))
 		_stack.add_child(retry)
 		return
 
@@ -126,7 +126,7 @@ func build_ui() -> void:
 	new_btn.pressed.connect(func() -> void:
 		AppState.profile["active_puzzle"] = {}
 		AppState.save()
-		_restart_keep_workout()
+		start_game(department_id, difficulty)
 	)
 	_stack.add_child(new_btn)
 

@@ -60,7 +60,7 @@ func build_ui() -> void:
 	row.add_child(hint)
 	var reset := ThemeManager.make_button("Reset", Color("#E8EBF7"), ThemeManager.ink())
 	reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	reset.pressed.connect(func() -> void: _restart_keep_workout())
+	reset.pressed.connect(func() -> void: start_game(department_id, difficulty))
 	row.add_child(reset)
 	_stack.add_child(row)
 	_redraw()

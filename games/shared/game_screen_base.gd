@@ -25,11 +25,11 @@ func start_game(dept_id: String, diff: int) -> void:
 	difficulty = clampi(diff, 0, 6)
 	_recorded = false
 	_session_ended = false
-	# A fresh start is a new session, but workout identity is kept: callers
-	# set it before start_game (main._run_workout_item) or restore it after
-	# (make_again_button). Clearing it here would route a workout finish as
-	# free training, so the queue never advances. Free training screens
-	# simply never get the identity set.
+	# A fresh start is a new session, but workout identity is kept: main
+	# sets it before start_game for a queued exercise, and a restart of
+	# the same screen keeps it. Clearing it here would route a workout
+	# finish as free training and the queue would never advance. Free
+	# training screens simply never get the identity set.
 	_start_msec = Time.get_ticks_msec()
 	for child in get_children():
 		child.queue_free()
@@ -38,22 +38,6 @@ func start_game(dept_id: String, diff: int) -> void:
 
 func build_ui() -> void:
 	pass
-
-
-func _restart_keep_workout() -> void:
-	# In-game restart (new puzzle / reset board). Keeps the queued workout
-	# identity so the eventual finish still routes as the queued exercise.
-	var was_mode := workout_mode
-	var was_game := workout_game_id
-	var was_label := workout_label
-	var was_next := workout_next_text
-	var was_replay := workout_replay
-	start_game(department_id, difficulty)
-	workout_mode = was_mode
-	workout_game_id = was_game
-	workout_label = was_label
-	workout_next_text = was_next
-	workout_replay = was_replay
 
 
 func elapsed_seconds() -> float:
@@ -87,21 +71,11 @@ func make_again_button(text: String, color: Color) -> Button:
 	var in_workout := workout_mode and not workout_replay
 	var btn := ThemeManager.make_button(text if not in_workout else "Play again (not in workout)", color)
 	btn.pressed.connect(func() -> void:
-		# A replay is practice only. It must never grant workout XP or
-		# advance the queue. workout_replay keeps the screen tied to the
-		# workout so Next/Skip/End stay reachable after the replay.
-		# start_game keeps identity for a queued start; restore the captured
-		# values anyway so a replay keeps its exact routing.
-		var was_workout := workout_mode
-		var was_game := workout_game_id
-		var was_label := workout_label
-		var was_next := workout_next_text
+		# A replay is practice only: main drops its finish, so it grants
+		# no XP and does not move the queue. start_game keeps the queued
+		# identity, so Skip during the replay still skips that exercise.
 		workout_replay = in_workout
 		start_game(department_id, difficulty)
-		workout_mode = was_workout
-		workout_game_id = was_game
-		workout_label = was_label
-		workout_next_text = was_next
 	)
 	return btn
 
