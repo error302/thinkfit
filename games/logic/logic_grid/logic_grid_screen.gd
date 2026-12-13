@@ -24,10 +24,10 @@ func build_ui() -> void:
 	_hints_used = 0
 	_selected_person = ""
 	_generate_puzzle()
-	_status_label = ThemeManager.make_label("Tap a person, then tap a pet and a colour for them.", 15, ThemeManager.INK)
+	_status_label = ThemeManager.make_label("Tap a person, then tap a pet and a colour for them.", 15, ThemeManager.ink())
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(_status_label)
-	_clues_label = ThemeManager.make_label("Clues:\n" + "\n".join(_clues), 15, ThemeManager.INK)
+	_clues_label = ThemeManager.make_label("Clues:\n" + "\n".join(_clues), 15, ThemeManager.ink())
 	_clues_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(_clues_label)
 	_assign_box = VBoxContainer.new()
@@ -159,7 +159,7 @@ func _build_assignment_ui() -> void:
 		var box := VBoxContainer.new()
 		box.add_theme_constant_override("separation", 6)
 		panel.add_child(box)
-		var head := ThemeManager.make_button(person, ThemeManager.dept_color("logic") if person == _selected_person else Color("#E8EBF7"), ThemeManager.INK if person != _selected_person else Color.WHITE)
+		var head := ThemeManager.make_button(person, ThemeManager.dept_color("logic") if person == _selected_person else Color("#E8EBF7"), ThemeManager.ink() if person != _selected_person else Color.WHITE)
 		head.custom_minimum_size = Vector2(0, 48)
 		var p_name: String = String(person)
 		head.pressed.connect(func() -> void:
@@ -171,7 +171,7 @@ func _build_assignment_ui() -> void:
 		var pet_row := HBoxContainer.new()
 		pet_row.add_theme_constant_override("separation", 6)
 		for pet in PETS:
-			var b := ThemeManager.make_button(pet, Color("#F5A447") if _assign_get(p_name, "pet") == pet else Color("#E8EBF7"), Color.WHITE if _assign_get(p_name, "pet") == pet else ThemeManager.INK, 14)
+			var b := ThemeManager.make_button(pet, Color("#F5A447") if _assign_get(p_name, "pet") == pet else Color("#E8EBF7"), Color.WHITE if _assign_get(p_name, "pet") == pet else ThemeManager.ink(), 14)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var pet_value: String = String(pet)
 			b.pressed.connect(func() -> void: _assign(p_name, "pet", pet_value))
@@ -180,7 +180,7 @@ func _build_assignment_ui() -> void:
 		var color_row := HBoxContainer.new()
 		color_row.add_theme_constant_override("separation", 6)
 		for color in COLORS:
-			var b2 := ThemeManager.make_button(color, Color("#4385F5") if _assign_get(p_name, "color") == color else Color("#E8EBF7"), Color.WHITE if _assign_get(p_name, "color") == color else ThemeManager.INK, 14)
+			var b2 := ThemeManager.make_button(color, Color("#4385F5") if _assign_get(p_name, "color") == color else Color("#E8EBF7"), Color.WHITE if _assign_get(p_name, "color") == color else ThemeManager.ink(), 14)
 			b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var color_value: String = String(color)
 			b2.pressed.connect(func() -> void: _assign(p_name, "color", color_value))
@@ -191,7 +191,7 @@ func _build_assignment_ui() -> void:
 	var check := ThemeManager.make_button("Check answers", Color("#25B5A1"))
 	check.pressed.connect(_on_check)
 	_stack.add_child(check)
-	var hint := ThemeManager.make_button("Hint", Color("#E8EBF7"), ThemeManager.INK)
+	var hint := ThemeManager.make_button("Hint", Color("#E8EBF7"), ThemeManager.ink())
 	hint.pressed.connect(func() -> void:
 		_hints_used += 1
 		_status_label.text = "Hint: pick the clue that names a person directly, place that pet/colour, then cross out the duplicates everywhere else."

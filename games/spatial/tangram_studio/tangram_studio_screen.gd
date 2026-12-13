@@ -29,7 +29,7 @@ func build_ui() -> void:
 	_hints_used = 0
 	_placed.clear()
 	_selected_piece = ""
-	_status_label = ThemeManager.make_label("", 16, ThemeManager.INK, true)
+	_status_label = ThemeManager.make_label("", 16, ThemeManager.ink(), true)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_status_label)
 
@@ -39,7 +39,7 @@ func build_ui() -> void:
 	_stack.add_child(_piece_box)
 	_rebuild_pieces()
 
-	_stack.add_child(ThemeManager.make_label("Silhouette (a house):", 15, ThemeManager.INK_SOFT, true))
+	_stack.add_child(ThemeManager.make_label("Silhouette (a house):", 15, ThemeManager.ink_soft(), true))
 	_target_box = GridContainer.new()
 	_target_box.columns = 4
 	_target_box.add_theme_constant_override("h_separation", 6)
@@ -111,7 +111,7 @@ func _rebuild_target() -> void:
 			else:
 				btn.text = "·"
 				btn.add_theme_stylebox_override("normal", _cell_style(Color("#E8F4F8")))
-				btn.add_theme_color_override("font_color", ThemeManager.INK_SOFT)
+				btn.add_theme_color_override("font_color", ThemeManager.ink_soft())
 			var cell_key := key
 			var home_piece: String = String(homes.get(key, ""))
 			btn.pressed.connect(func() -> void: _on_home(cell_key, home_piece))
@@ -161,6 +161,6 @@ func _win() -> void:
 	], "")
 	var again := make_again_button("Play again", ThemeManager.dept_color("spatial"))
 	_stack.add_child(again)
-	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	_stack.add_child(back_btn)

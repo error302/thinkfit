@@ -36,7 +36,7 @@ func build_ui() -> void:
 	var distractors: Array = DISTRACTOR_PAIRS.get(_target, ["✩"])
 	var distractors_count := 8 + difficulty * 4
 	_target_positions.clear()
-	_status_label = ThemeManager.make_label("", 17, ThemeManager.INK, true)
+	_status_label = ThemeManager.make_label("", 17, ThemeManager.ink(), true)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_status_label)
 
@@ -74,9 +74,9 @@ func build_ui() -> void:
 		btn.text = glyph
 		btn.custom_minimum_size = Vector2(62, 62)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.add_theme_font_size_override("font_size", 30)
+		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(30))
 		btn.focus_mode = Control.FOCUS_NONE
-		btn.add_theme_color_override("font_color", ThemeManager.INK)
+		btn.add_theme_color_override("font_color", ThemeManager.ink())
 		var b := btn
 		var idx := i
 		var cell_target := is_target_cell
@@ -124,6 +124,6 @@ func _win() -> void:
 	], "")
 	var again := make_again_button("Play again", ThemeManager.dept_color("focus"))
 	_stack.add_child(again)
-	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	_stack.add_child(back_btn)

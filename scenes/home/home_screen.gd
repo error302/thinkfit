@@ -38,7 +38,7 @@ func _add_margins(parent: VBoxContainer) -> void:
 	var top := HBoxContainer.new()
 	top.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(top)
-	var brand := ThemeManager.make_label("think fit.", 24, ThemeManager.INK, true)
+	var brand := ThemeManager.make_label("think fit.", 24, ThemeManager.ink(), true)
 	top.add_child(brand)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -83,8 +83,8 @@ func _add_margins(parent: VBoxContainer) -> void:
 		var resume_box := VBoxContainer.new()
 		resume_box.add_theme_constant_override("separation", 6)
 		resume.add_child(resume_box)
-		resume_box.add_child(ThemeManager.make_label("Continue", 13, ThemeManager.INK_SOFT, true))
-		resume_box.add_child(ThemeManager.make_label("Math Grid · %s puzzle" % String(active.get("difficulty_name", "Beginner")), 17, ThemeManager.INK, true))
+		resume_box.add_child(ThemeManager.make_label("Continue", 13, ThemeManager.ink_soft(), true))
+		resume_box.add_child(ThemeManager.make_label("Math Grid · %s puzzle" % String(active.get("difficulty_name", "Beginner")), 17, ThemeManager.ink(), true))
 		var resume_btn := ThemeManager.make_button("Resume puzzle", ThemeManager.dept_color("arithmetic"))
 		resume_btn.pressed.connect(func() -> void:
 			AudioManager.play_click()
@@ -92,7 +92,7 @@ func _add_margins(parent: VBoxContainer) -> void:
 		)
 		resume_box.add_child(resume_btn)
 
-	parent.add_child(ThemeManager.make_label("Training zones", 20, ThemeManager.INK, true))
+	parent.add_child(ThemeManager.make_label("Training zones", 20, ThemeManager.ink(), true))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 12)
@@ -108,10 +108,10 @@ func _add_margins(parent: VBoxContainer) -> void:
 	var record_box := VBoxContainer.new()
 	record_box.add_theme_constant_override("separation", 4)
 	record.add_child(record_box)
-	record_box.add_child(ThemeManager.make_label("PERSONAL RECORD", 12, ThemeManager.INK_SOFT, true))
+	record_box.add_child(ThemeManager.make_label("PERSONAL RECORD", 12, ThemeManager.ink_soft(), true))
 	var best := float(AppState.profile.get("best_accuracy", 0.0))
-	record_box.add_child(ThemeManager.make_label("%d%% best accuracy" % int(round(best * 100.0)), 18, ThemeManager.INK, true))
-	record_box.add_child(ThemeManager.make_label("Rank: %s · Level %d · %d XP" % [AppState.get_rank(), AppState.get_level(), AppState.get_xp()], 14, ThemeManager.INK_SOFT))
+	record_box.add_child(ThemeManager.make_label("%d%% best accuracy" % int(round(best * 100.0)), 18, ThemeManager.ink(), true))
+	record_box.add_child(ThemeManager.make_label("Rank: %s · Level %d · %d XP" % [AppState.get_rank(), AppState.get_level(), AppState.get_xp()], 14, ThemeManager.ink_soft()))
 
 	var bottom_spacer := Control.new()
 	bottom_spacer.custom_minimum_size = Vector2(0, 18)
@@ -140,8 +140,8 @@ func _department_card(dept_id: String) -> Button:
 	var acc := AppState.department_accuracy(dept_id)
 	var level := AppState.adaptive_level(dept_id)
 	button.text = "%s  %s\n%s" % [ThemeManager.DEPARTMENT_ICONS.get(dept_id, "●"), ThemeManager.DEPARTMENT_NAMES.get(dept_id, dept_id), "Level %d · %d%%" % [level, int(round(acc * 100.0))]]
-	button.add_theme_font_size_override("font_size", 15)
-	button.add_theme_color_override("font_color", ThemeManager.INK)
+	button.add_theme_font_size_override("font_size", ThemeManager.scaled(15))
+	button.add_theme_color_override("font_color", ThemeManager.ink())
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.pressed.connect(func() -> void:
 		AudioManager.play_click()

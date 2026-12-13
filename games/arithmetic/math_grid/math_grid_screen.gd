@@ -43,7 +43,7 @@ func build_ui() -> void:
 			if not _puzzle.is_empty():
 				break
 	if _puzzle.is_empty():
-		_status = ThemeManager.make_label("Could not build a puzzle just now. Tap Try again.", 16, ThemeManager.INK)
+		_status = ThemeManager.make_label("Could not build a puzzle just now. Tap Try again.", 16, ThemeManager.ink())
 		_stack.add_child(_status)
 		var retry := ThemeManager.make_button("Try again", ThemeManager.dept_color("arithmetic"))
 		retry.pressed.connect(func() -> void: start_game(department_id, difficulty))
@@ -57,7 +57,7 @@ func build_ui() -> void:
 
 	var timer_row := HBoxContainer.new()
 	timer_row.add_theme_constant_override("separation", 10)
-	_status = ThemeManager.make_label("⏱ 0:00 · Tap a tile, then a cell — or drag tiles onto cells.", 14, ThemeManager.INK_SOFT)
+	_status = ThemeManager.make_label("⏱ 0:00 · Tap a tile, then a cell — or drag tiles onto cells.", 14, ThemeManager.ink_soft())
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	timer_row.add_child(_status)
 	_stack.add_child(timer_row)
@@ -65,7 +65,7 @@ func build_ui() -> void:
 	var board := _build_board()
 	_stack.add_child(board)
 
-	_hint_label = ThemeManager.make_label("", 14, ThemeManager.INK)
+	_hint_label = ThemeManager.make_label("", 14, ThemeManager.ink())
 	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(_hint_label)
 
@@ -77,11 +77,11 @@ func build_ui() -> void:
 
 	var controls := HBoxContainer.new()
 	controls.add_theme_constant_override("separation", 8)
-	var undo_btn := ThemeManager.make_button("↩ Undo", Color("#E8EBF7"), ThemeManager.INK)
+	var undo_btn := ThemeManager.make_button("↩ Undo", Color("#E8EBF7"), ThemeManager.ink())
 	undo_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	undo_btn.pressed.connect(_on_undo)
 	controls.add_child(undo_btn)
-	var redo_btn := ThemeManager.make_button("↪ Redo", Color("#E8EBF7"), ThemeManager.INK)
+	var redo_btn := ThemeManager.make_button("↪ Redo", Color("#E8EBF7"), ThemeManager.ink())
 	redo_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	redo_btn.pressed.connect(_on_redo)
 	controls.add_child(redo_btn)
@@ -95,7 +95,7 @@ func build_ui() -> void:
 	controls.add_child(check_btn)
 	_stack.add_child(controls)
 
-	var new_btn := ThemeManager.make_button("New puzzle", Color.WHITE, ThemeManager.INK)
+	var new_btn := ThemeManager.make_button("New puzzle", Color.WHITE, ThemeManager.ink())
 	new_btn.pressed.connect(func() -> void:
 		AppState.profile["active_puzzle"] = {}
 		AppState.save()
@@ -158,7 +158,7 @@ func _make_operator_label(op: String) -> Label:
 
 
 func _make_symbol_label(text: String) -> Label:
-	var label := ThemeManager.make_label(text, 20, ThemeManager.INK_SOFT)
+	var label := ThemeManager.make_label(text, 20, ThemeManager.ink_soft())
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.custom_minimum_size = Vector2(36, 40)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -170,10 +170,10 @@ func _make_cell_button(key: String, given: Dictionary) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(78, 64)
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 26)
+	button.add_theme_font_size_override("font_size", ThemeManager.scaled(26))
 	if is_given:
 		button.text = MathExpression.to_display(given[key])
-		button.add_theme_color_override("font_color", ThemeManager.INK)
+		button.add_theme_color_override("font_color", ThemeManager.ink())
 		button.add_theme_stylebox_override("normal", _cell_style(Color("#EDF0FA"), ThemeManager.LINE))
 		button.add_theme_stylebox_override("hover", _cell_style(Color("#EDF0FA"), ThemeManager.LINE))
 		button.add_theme_stylebox_override("pressed", _cell_style(Color("#EDF0FA"), ThemeManager.LINE))
@@ -212,7 +212,7 @@ func _rebuild_tiles() -> void:
 		var button := Button.new()
 		button.text = MathExpression.to_display(tile_values[i])
 		button.custom_minimum_size = Vector2(62, 58)
-		button.add_theme_font_size_override("font_size", 22)
+		button.add_theme_font_size_override("font_size", ThemeManager.scaled(22))
 		button.focus_mode = Control.FOCUS_NONE
 		button.set_drag_forwarding(_drag_start.bind(i), _drag_can_drop.bind(i), _drag_drop.bind(i))
 		var idx := i
@@ -241,7 +241,7 @@ func _sync_tiles() -> void:
 		if matched:
 			button.disabled = true
 			button.add_theme_stylebox_override("normal", _cell_style(Color("#DDE3F5"), Color("#B9C2E8")))
-			button.add_theme_color_override("font_color", ThemeManager.INK_SOFT)
+			button.add_theme_color_override("font_color", ThemeManager.ink_soft())
 		else:
 			button.disabled = false
 			var is_sel: bool = _tiles.find(tile) == _selected_tile
@@ -447,7 +447,7 @@ func _complete() -> void:
 	], "+%d XP (added to your total)" % maxi(xp, 0))
 	var again := make_again_button("Play another puzzle", ThemeManager.dept_color("arithmetic"))
 	_stack.add_child(again)
-	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	_stack.add_child(back_btn)
 	_refresh_board()

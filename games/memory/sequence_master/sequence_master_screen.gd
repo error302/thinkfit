@@ -24,7 +24,7 @@ func build_ui() -> void:
 	_hints_used = 0
 	_player_index = 0
 	_accepting = false
-	_status_label = ThemeManager.make_label("Get ready…", 17, ThemeManager.INK, true)
+	_status_label = ThemeManager.make_label("Get ready…", 17, ThemeManager.ink(), true)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_status_label)
 
@@ -39,7 +39,7 @@ func build_ui() -> void:
 		btn.text = "%s\n%s" % [PAD_DEFS[i]["label"], PAD_DEFS[i]["name"]]
 		btn.custom_minimum_size = Vector2(0, 120)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.add_theme_font_size_override("font_size", 22)
+		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(22))
 		btn.focus_mode = Control.FOCUS_NONE
 		_style_pad(btn, i, false)
 		var idx := i
@@ -47,7 +47,7 @@ func build_ui() -> void:
 		grid.add_child(btn)
 		_pad_buttons.append(btn)
 
-	var hint_btn := ThemeManager.make_button("Hint — replay sequence", Color("#E8EBF7"), ThemeManager.INK)
+	var hint_btn := ThemeManager.make_button("Hint — replay sequence", Color("#E8EBF7"), ThemeManager.ink())
 	hint_btn.pressed.connect(func() -> void:
 		if _accepting:
 			_hints_used += 1
@@ -71,7 +71,7 @@ func _style_pad(btn: Button, index: int, lit: bool) -> void:
 	btn.add_theme_stylebox_override("normal", style)
 	btn.add_theme_stylebox_override("hover", style)
 	btn.add_theme_stylebox_override("pressed", style)
-	btn.add_theme_color_override("font_color", Color.WHITE if lit else ThemeManager.INK)
+	btn.add_theme_color_override("font_color", Color.WHITE if lit else ThemeManager.ink())
 
 
 func _new_sequence() -> void:

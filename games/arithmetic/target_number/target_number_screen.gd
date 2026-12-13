@@ -22,18 +22,18 @@ func build_ui() -> void:
 	_hints_used = 0
 	_attempts = 0
 
-	_stack.add_child(ThemeManager.make_label("Your numbers:", 15, ThemeManager.INK_SOFT, true))
+	_stack.add_child(ThemeManager.make_label("Your numbers:", 15, ThemeManager.ink_soft(), true))
 	_num_box = HBoxContainer.new()
 	_num_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_num_box.add_theme_constant_override("separation", 10)
 	_stack.add_child(_num_box)
 
-	_stack.add_child(ThemeManager.make_label("Target: %d" % _target, 26, ThemeManager.INK, true))
+	_stack.add_child(ThemeManager.make_label("Target: %d" % _target, 26, ThemeManager.ink(), true))
 	_expr_label = ThemeManager.make_label("Expression: —", 20, ThemeManager.BRAND_BLUE, true)
 	_expr_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_expr_label)
 	_rebuild_numbers()
-	_status_label = ThemeManager.make_label("Tap numbers and operators. Parentheses are applied automatically left to right — use (+ − × ÷) around each step.", 14, ThemeManager.INK_SOFT)
+	_status_label = ThemeManager.make_label("Tap numbers and operators. Parentheses are applied automatically left to right — use (+ − × ÷) around each step.", 14, ThemeManager.ink_soft())
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(_status_label)
 
@@ -41,7 +41,7 @@ func build_ui() -> void:
 	ops.alignment = BoxContainer.ALIGNMENT_CENTER
 	ops.add_theme_constant_override("separation", 8)
 	for op in ["+", "−", "×", "÷"]:
-		var b := ThemeManager.make_button(op, Color("#E8EBF7"), ThemeManager.INK, 20)
+		var b := ThemeManager.make_button(op, Color("#E8EBF7"), ThemeManager.ink(), 20)
 		b.custom_minimum_size = Vector2(62, 54)
 		var op_value: String = String(op)
 		b.pressed.connect(func() -> void: _add_token(op_value))
@@ -50,7 +50,7 @@ func build_ui() -> void:
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	var undo := ThemeManager.make_button("Undo", Color("#E8EBF7"), ThemeManager.INK)
+	var undo := ThemeManager.make_button("Undo", Color("#E8EBF7"), ThemeManager.ink())
 	undo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	undo.pressed.connect(func() -> void:
 		if not _expression.is_empty():
@@ -59,7 +59,7 @@ func build_ui() -> void:
 			_rebuild_numbers()
 	)
 	row.add_child(undo)
-	var clear_btn := ThemeManager.make_button("Clear", Color("#E8EBF7"), ThemeManager.INK)
+	var clear_btn := ThemeManager.make_button("Clear", Color("#E8EBF7"), ThemeManager.ink())
 	clear_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	clear_btn.pressed.connect(func() -> void:
 		_expression.clear()
@@ -124,7 +124,7 @@ func _rebuild_numbers() -> void:
 	for n in _numbers:
 		var value := int(n)
 		var remaining := int(_numbers.count(value)) - int(seen.get(value, 0))
-		var btn := ThemeManager.make_button(str(value), ThemeManager.BRAND_BLUE if remaining > 0 else Color("#C9CFE8"), Color.WHITE if remaining > 0 else ThemeManager.INK_SOFT, 20)
+		var btn := ThemeManager.make_button(str(value), ThemeManager.BRAND_BLUE if remaining > 0 else Color("#C9CFE8"), Color.WHITE if remaining > 0 else ThemeManager.ink_soft(), 20)
 		btn.custom_minimum_size = Vector2(60, 56)
 		btn.disabled = remaining <= 0
 		btn.name = str(value)

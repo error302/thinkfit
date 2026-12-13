@@ -4,6 +4,7 @@ extends Node
 ## All changes persist through SaveManager.
 
 signal profile_changed
+signal settings_changed
 signal achievement_unlocked(achievement_id: String)
 
 const DEFAULT_SETTINGS := {
@@ -38,6 +39,7 @@ const ACHIEVEMENTS := {
 var profile: Dictionary = {}
 var settings: Dictionary = {}
 var session_hook: Callable = Callable()
+var _display_sent := {"text_scale": 1.0, "high_contrast": false}
 
 
 func _ready() -> void:
@@ -55,6 +57,7 @@ func load_all() -> void:
 	profile = data.get("profile", _default_profile())
 	settings = DEFAULT_SETTINGS.duplicate()
 	settings.merge(data.get("settings", {}), true)
+	_sync_display_sent()
 
 
 func _default_profile() -> Dictionary:
@@ -91,6 +94,16 @@ func _save() -> bool:
 
 func save() -> void:
 	_save()
+	# Tell screens to rebuild only when a display setting changed.
+	# Other saves (name, workout) must not rebuild the screen.
+	var now := {"text_scale": float(settings.get("text_scale", 1.0)), "high_contrast": bool(settings.get("high_contrast", false))}
+	if not now == _display_sent:
+		_display_sent = now
+		settings_changed.emit()
+
+
+func _sync_display_sent() -> void:
+	_display_sent = {"text_scale": float(settings.get("text_scale", 1.0)), "high_contrast": bool(settings.get("high_contrast", false))}
 
 
 func reset_all_data() -> void:
@@ -98,7 +111,9 @@ func reset_all_data() -> void:
 	profile = _default_profile()
 	settings = DEFAULT_SETTINGS.duplicate()
 	_save()
+	_sync_display_sent()
 	profile_changed.emit()
+	settings_changed.emit()
 
 
 func get_xp() -> int:

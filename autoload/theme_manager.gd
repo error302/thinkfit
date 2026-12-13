@@ -37,6 +37,40 @@ const DEPARTMENT_ICONS := {
 }
 
 
+func text_scale() -> float:
+	return clampf(float(AppState.settings.get("text_scale", 1.0)), 0.8, 1.5)
+
+
+func high_contrast() -> bool:
+	return bool(AppState.settings.get("high_contrast", false))
+
+
+func scaled(size: int) -> int:
+	return maxi(1, int(round(float(size) * text_scale())))
+
+
+func ink() -> Color:
+	return Color.BLACK if high_contrast() else INK
+
+
+func ink_soft() -> Color:
+	return Color.BLACK if high_contrast() else INK_SOFT
+
+
+func line_color() -> Color:
+	return INK if high_contrast() else LINE
+
+
+func _contrast_color(color: Color) -> Color:
+	if not high_contrast():
+		return color
+	if color.is_equal_approx(Color.WHITE):
+		return color
+	if color.r < 0.98 and color.g < 0.98 and color.b < 0.98:
+		return Color.BLACK
+	return color
+
+
 func dept_color(dept_id: String) -> Color:
 	return DEPARTMENT_COLORS.get(dept_id, BRAND_BLUE)
 
@@ -44,9 +78,9 @@ func dept_color(dept_id: String) -> Color:
 func make_label(text: String, size: int = 16, color: Color = INK, bold: bool = false) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_color", color)
-	if bold:
+	label.add_theme_font_size_override("font_size", scaled(size))
+	label.add_theme_color_override("font_color", _contrast_color(color))
+	if bold or high_contrast():
 		label.add_theme_constant_override("outline_size", 1)
 		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.08))
 	return label
@@ -54,13 +88,13 @@ func make_label(text: String, size: int = 16, color: Color = INK, bold: bool = f
 
 func card_style(radius: int = 20, bg: Color = CARD_WHITE, border: Color = LINE) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = bg
+	style.bg_color = Color.WHITE if high_contrast() and bg.is_equal_approx(CARD_WHITE) else bg
 	style.corner_radius_top_left = radius
 	style.corner_radius_top_right = radius
 	style.corner_radius_bottom_left = radius
 	style.corner_radius_bottom_right = radius
-	style.border_color = border
-	style.set_border_width_all(1)
+	style.border_color = line_color() if high_contrast() and border.is_equal_approx(LINE) else border
+	style.set_border_width_all(2 if high_contrast() and border.is_equal_approx(LINE) else 1)
 	style.content_margin_left = 16
 	style.content_margin_right = 16
 	style.content_margin_top = 14
@@ -88,7 +122,7 @@ func button_style(bg: Color, radius: int = 16) -> StyleBoxFlat:
 func make_button(text: String, bg: Color = BRAND_BLUE, fg: Color = Color.WHITE, font_size: int = 17) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.add_theme_font_size_override("font_size", font_size)
+	button.add_theme_font_size_override("font_size", scaled(font_size))
 	button.add_theme_color_override("font_color", fg)
 	button.add_theme_color_override("font_hover_color", fg)
 	button.add_theme_color_override("font_pressed_color", fg)
@@ -105,7 +139,7 @@ func make_chip(text: String, bg: Color) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_font_size_override("font_size", scaled(13))
 	label.add_theme_color_override("font_color", Color.WHITE)
 	var style := StyleBoxFlat.new()
 	style.bg_color = bg

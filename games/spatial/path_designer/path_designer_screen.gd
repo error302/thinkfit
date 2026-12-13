@@ -26,10 +26,10 @@ func build_ui() -> void:
 	_hints_used = 0
 	_path.clear()
 	_generate()
-	_status_label = ThemeManager.make_label("", 16, ThemeManager.INK, true)
+	_status_label = ThemeManager.make_label("", 16, ThemeManager.ink(), true)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_status_label)
-	_budget_label = ThemeManager.make_label("", 15, ThemeManager.INK_SOFT, true)
+	_budget_label = ThemeManager.make_label("", 15, ThemeManager.ink_soft(), true)
 	_budget_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_budget_label)
 	_grid = GridContainer.new()
@@ -41,7 +41,7 @@ func build_ui() -> void:
 	_path = [_start]
 	_repaint()
 	_status_label.text = "Start at ★ — only orthogonal steps. Collect every ◆ gem, finish at the flag."
-	var undo := ThemeManager.make_button("Undo step", Color("#E8EBF7"), ThemeManager.INK)
+	var undo := ThemeManager.make_button("Undo step", Color("#E8EBF7"), ThemeManager.ink())
 	undo.pressed.connect(func() -> void:
 		if _path.size() > 1:
 			_path.pop_back()
@@ -83,7 +83,7 @@ func _build_cells() -> void:
 		btn.custom_minimum_size = Vector2(62, 62)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.focus_mode = Control.FOCUS_NONE
-		btn.add_theme_font_size_override("font_size", 24)
+		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(24))
 		var idx := i
 		btn.pressed.connect(func() -> void: _on_cell(idx))
 		_grid.add_child(btn)
@@ -136,7 +136,7 @@ func _repaint() -> void:
 		style.corner_radius_bottom_right = 12
 		style.set_border_width_all(2)
 		var glyph := ""
-		var fg := ThemeManager.INK
+		var fg := ThemeManager.ink()
 		if _obstacles.has(i):
 			style.bg_color = Color("#3A3F55")
 			style.border_color = Color("#3A3F55")
@@ -203,6 +203,6 @@ func _finish() -> void:
 	], "")
 	var again := make_again_button("New path", ThemeManager.dept_color("spatial"))
 	_stack.add_child(again)
-	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	_stack.add_child(back_btn)

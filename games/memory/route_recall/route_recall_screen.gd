@@ -20,7 +20,7 @@ func build_ui() -> void:
 	_hints_used = 0
 	_drawn.clear()
 	_phase = "show"
-	_status_label = ThemeManager.make_label("Memorise the route…", 17, ThemeManager.INK, true)
+	_status_label = ThemeManager.make_label("Memorise the route…", 17, ThemeManager.ink(), true)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_status_label)
 	_grid_box = GridContainer.new()
@@ -38,7 +38,7 @@ func build_ui() -> void:
 	_phase = "draw"
 	_paint_path(false)
 	_status_label.text = "Draw the route: tap the start, then each next square."
-	var undo := ThemeManager.make_button("Undo last tap", Color("#E8EBF7"), ThemeManager.INK)
+	var undo := ThemeManager.make_button("Undo last tap", Color("#E8EBF7"), ThemeManager.ink())
 	undo.pressed.connect(func() -> void:
 		if not _drawn.is_empty():
 			_drawn.pop_back()
@@ -57,7 +57,7 @@ func _build_cells() -> void:
 			btn.custom_minimum_size = Vector2(58, 58)
 			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			btn.focus_mode = Control.FOCUS_NONE
-			btn.add_theme_font_size_override("font_size", 20)
+			btn.add_theme_font_size_override("font_size", ThemeManager.scaled(20))
 			btn.disabled = true
 			var cell_idx := idx
 			btn.pressed.connect(func() -> void: _on_cell(cell_idx))
@@ -172,6 +172,6 @@ func _finish() -> void:
 	], "")
 	var again := make_again_button("Play again", ThemeManager.dept_color("memory"))
 	_stack.add_child(again)
-	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	_stack.add_child(back_btn)

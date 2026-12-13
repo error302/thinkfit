@@ -26,8 +26,8 @@ func show_screen() -> void:
 	stack.add_theme_constant_override("separation", 14)
 	margin.add_child(stack)
 
-	stack.add_child(ThemeManager.make_label("Progress", 28, ThemeManager.INK, true))
-	stack.add_child(ThemeManager.make_label("%s · Level %d · %d XP" % [AppState.get_rank(), AppState.get_level(), AppState.get_xp()], 15, ThemeManager.INK_SOFT))
+	stack.add_child(ThemeManager.make_label("Progress", 28, ThemeManager.ink(), true))
+	stack.add_child(ThemeManager.make_label("%s · Level %d · %d XP" % [AppState.get_rank(), AppState.get_level(), AppState.get_xp()], 15, ThemeManager.ink_soft()))
 
 	var stats := PanelContainer.new()
 	stats.add_theme_stylebox_override("panel", ThemeManager.card_style())
@@ -36,13 +36,13 @@ func show_screen() -> void:
 	stats.add_child(stats_box)
 	var puzzles := int(AppState.profile.get("puzzles_completed", 0))
 	var best := float(AppState.profile.get("best_accuracy", 0.0))
-	stats_box.add_child(ThemeManager.make_label("Puzzles completed: %d" % puzzles, 16, ThemeManager.INK))
-	stats_box.add_child(ThemeManager.make_label("Workouts completed: %d" % int(AppState.profile.get("workouts_completed", 0)), 16, ThemeManager.INK))
-	stats_box.add_child(ThemeManager.make_label("Best accuracy: %d%%" % int(round(best * 100.0)), 16, ThemeManager.INK))
-	stats_box.add_child(ThemeManager.make_label("Day streak: %d" % int(AppState.profile.get("streak_days", 0)), 16, ThemeManager.INK))
+	stats_box.add_child(ThemeManager.make_label("Puzzles completed: %d" % puzzles, 16, ThemeManager.ink()))
+	stats_box.add_child(ThemeManager.make_label("Workouts completed: %d" % int(AppState.profile.get("workouts_completed", 0)), 16, ThemeManager.ink()))
+	stats_box.add_child(ThemeManager.make_label("Best accuracy: %d%%" % int(round(best * 100.0)), 16, ThemeManager.ink()))
+	stats_box.add_child(ThemeManager.make_label("Day streak: %d" % int(AppState.profile.get("streak_days", 0)), 16, ThemeManager.ink()))
 	stack.add_child(stats)
 
-	stack.add_child(ThemeManager.make_label("By department", 20, ThemeManager.INK, true))
+	stack.add_child(ThemeManager.make_label("By department", 20, ThemeManager.ink(), true))
 	for dept_id in ["arithmetic", "memory", "logic", "critical", "focus", "spatial"]:
 		var dept := AppState.get_department(dept_id)
 		var acc := AppState.department_accuracy(dept_id)
@@ -54,9 +54,9 @@ func show_screen() -> void:
 		var head := HBoxContainer.new()
 		head.add_theme_constant_override("separation", 8)
 		head.add_child(ThemeManager.make_chip(ThemeManager.DEPARTMENT_ICONS.get(dept_id, "●"), ThemeManager.dept_color(dept_id)))
-		head.add_child(ThemeManager.make_label(ThemeManager.DEPARTMENT_NAMES.get(dept_id, dept_id), 16, ThemeManager.INK, true))
+		head.add_child(ThemeManager.make_label(ThemeManager.DEPARTMENT_NAMES.get(dept_id, dept_id), 16, ThemeManager.ink(), true))
 		box.add_child(head)
-		box.add_child(ThemeManager.make_label("Completed %d · Accuracy %d%% · Level %d · Hints %d" % [int(dept.get("completed", 0)), int(round(acc * 100.0)), int(dept.get("level", 1)), int(dept.get("hints", 0))], 14, ThemeManager.INK_SOFT))
+		box.add_child(ThemeManager.make_label("Completed %d · Accuracy %d%% · Level %d · Hints %d" % [int(dept.get("completed", 0)), int(round(acc * 100.0)), int(dept.get("level", 1)), int(dept.get("hints", 0))], 14, ThemeManager.ink_soft()))
 		var bar := ProgressBar.new()
 		bar.min_value = 0.0
 		bar.max_value = 1.0
@@ -66,7 +66,7 @@ func show_screen() -> void:
 		box.add_child(bar)
 		stack.add_child(panel)
 
-	stack.add_child(ThemeManager.make_label("Achievements · %d/%d" % [AppState.unlocked_count(), AppState.ACHIEVEMENTS.size()], 20, ThemeManager.INK, true))
+	stack.add_child(ThemeManager.make_label("Achievements · %d/%d" % [AppState.unlocked_count(), AppState.ACHIEVEMENTS.size()], 20, ThemeManager.ink(), true))
 	var owned: Dictionary = AppState.profile.get("achievements", {})
 	for aid in AppState.ACHIEVEMENTS.keys():
 		var info: Dictionary = AppState.ACHIEVEMENTS[aid]
@@ -76,11 +76,11 @@ func show_screen() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		panel.add_child(row)
-		var mark := ThemeManager.make_label("✓" if done else "○", 20, ThemeManager.dept_color("critical") if done else ThemeManager.INK_SOFT, true)
+		var mark := ThemeManager.make_label("✓" if done else "○", 20, ThemeManager.dept_color("critical") if done else ThemeManager.ink_soft(), true)
 		row.add_child(mark)
 		var texts := VBoxContainer.new()
 		texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(texts)
-		texts.add_child(ThemeManager.make_label(String(info.get("name", aid)), 16, ThemeManager.INK if done else ThemeManager.INK_SOFT, true))
-		texts.add_child(ThemeManager.make_label(String(info.get("desc", "")), 13, ThemeManager.INK_SOFT))
+		texts.add_child(ThemeManager.make_label(String(info.get("name", aid)), 16, ThemeManager.ink() if done else ThemeManager.ink_soft(), true))
+		texts.add_child(ThemeManager.make_label(String(info.get("desc", "")), 13, ThemeManager.ink_soft()))
 		stack.add_child(panel)

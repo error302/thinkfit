@@ -25,13 +25,13 @@ func build_ui() -> void:
 	_round_number = 0
 	_rule = "shape"
 	_target_rounds = 8 + difficulty * 2
-	_rule_label = ThemeManager.make_label("", 20, ThemeManager.INK, true)
+	_rule_label = ThemeManager.make_label("", 20, ThemeManager.ink(), true)
 	_rule_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_rule_label)
-	_card_label = ThemeManager.make_label("", 72, ThemeManager.INK)
+	_card_label = ThemeManager.make_label("", 72, ThemeManager.ink())
 	_card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_card_label)
-	_status_label = ThemeManager.make_label("", 16, ThemeManager.INK, true)
+	_status_label = ThemeManager.make_label("", 16, ThemeManager.ink(), true)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_status_label)
 
@@ -39,7 +39,7 @@ func build_ui() -> void:
 	row.add_theme_constant_override("separation", 10)
 	_stack.add_child(row)
 	for answer in ["A", "B"]:
-		var btn := ThemeManager.make_button("Bucket " + answer, Color("#E8EBF7"), ThemeManager.INK, 20)
+		var btn := ThemeManager.make_button("Bucket " + answer, Color("#E8EBF7"), ThemeManager.ink(), 20)
 		btn.custom_minimum_size = Vector2(0, 64)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var bucket: String = String(answer)
@@ -128,6 +128,6 @@ func _win() -> void:
 	], "")
 	var again := make_again_button("Play again", ThemeManager.dept_color("focus"))
 	_stack.add_child(again)
-	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	_stack.add_child(back_btn)

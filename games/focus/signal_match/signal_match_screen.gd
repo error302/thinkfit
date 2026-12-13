@@ -25,17 +25,17 @@ func build_ui() -> void:
 	_hints_used = 0
 	_round = 0
 	_target_rounds = 10 + difficulty * 2
-	_signal_label = ThemeManager.make_label("", 90, ThemeManager.INK)
+	_signal_label = ThemeManager.make_label("", 90, ThemeManager.ink())
 	_signal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_signal_label)
-	_status_label = ThemeManager.make_label("Watch the centre…", 17, ThemeManager.INK, true)
+	_status_label = ThemeManager.make_label("Watch the centre…", 17, ThemeManager.ink(), true)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_status_label)
 	var respond := ThemeManager.make_button("RESPOND", ThemeManager.dept_color("focus"), Color.WHITE, 24)
 	respond.custom_minimum_size = Vector2(0, 76)
 	respond.pressed.connect(_on_respond)
 	_stack.add_child(respond)
-	var ignore := ThemeManager.make_button("Wait (ignore)", Color("#E8EBF7"), ThemeManager.INK)
+	var ignore := ThemeManager.make_button("Wait (ignore)", Color("#E8EBF7"), ThemeManager.ink())
 	ignore.custom_minimum_size = Vector2(0, 56)
 	ignore.pressed.connect(_on_ignore)
 	_stack.add_child(ignore)
@@ -55,7 +55,7 @@ func _next_signal() -> void:
 	# Show shape glyph coloured by tinting via font colour approximation.
 	_signal_label.text = SHAPES[shape_idx] + color
 	_signal_label.text = SHAPES[shape_idx]
-	_signal_label.add_theme_color_override("font_color", ThemeManager.INK)
+	_signal_label.add_theme_color_override("font_color", ThemeManager.ink())
 	_status_label.text = "Round %d/%d — circle? Tap RESPOND fast." % [_round, _target_rounds]
 	_waiting = true
 	var timeout := maxf(1.1, 2.0 - float(difficulty) * 0.12)
@@ -110,6 +110,6 @@ func _win() -> void:
 	], "")
 	var again := make_again_button("Play again", ThemeManager.dept_color("focus"))
 	_stack.add_child(again)
-	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	_stack.add_child(back_btn)

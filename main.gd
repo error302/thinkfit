@@ -5,8 +5,13 @@ extends Control
 
 var _content: Control
 var _nav_buttons: Dictionary = {}
+var _nav_bg: PanelContainer
 var _current_tab := "home"
 var _splash_done := false
+var _screen_kind := ""
+var _screen_game_id := ""
+var _screen_dept := ""
+var _screen_difficulty := 0
 
 
 func _ready() -> void:
@@ -49,6 +54,7 @@ func _finish_splash() -> void:
 	for child in get_children():
 		child.queue_free()
 	_build_shell()
+	AppState.settings_changed.connect(_on_display_settings_changed)
 	_show_tab("home")
 
 
@@ -67,9 +73,10 @@ func _build_shell() -> void:
 	nav.alignment = BoxContainer.ALIGNMENT_CENTER
 	nav.add_theme_constant_override("separation", 6)
 	var nav_bg := PanelContainer.new()
+	_nav_bg = nav_bg
 	var nav_style := StyleBoxFlat.new()
 	nav_style.bg_color = Color("#FFFFFF")
-	nav_style.border_color = ThemeManager.LINE
+	nav_style.border_color = ThemeManager.line_color()
 	nav_style.set_border_width_all(1)
 	nav_style.content_margin_left = 10
 	nav_style.content_margin_right = 10
@@ -83,7 +90,7 @@ func _build_shell() -> void:
 	for tab in tabs:
 		var btn := Button.new()
 		btn.text = "%s\n%s" % [tab[2], tab[1]]
-		btn.add_theme_font_size_override("font_size", 12)
+		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(12))
 		btn.custom_minimum_size = Vector2(64, 56)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.focus_mode = Control.FOCUS_NONE
@@ -98,13 +105,14 @@ func _update_nav_highlight() -> void:
 	for tid in _nav_buttons.keys():
 		var btn: Button = _nav_buttons[tid]
 		var active: bool = tid == _current_tab
-		btn.add_theme_color_override("font_color", ThemeManager.BRAND_BLUE if active else ThemeManager.INK_SOFT)
-		btn.add_theme_color_override("font_hover_color", ThemeManager.BRAND_BLUE if active else ThemeManager.INK_SOFT)
+		btn.add_theme_color_override("font_color", ThemeManager.BRAND_BLUE if active else ThemeManager.ink_soft())
+		btn.add_theme_color_override("font_hover_color", ThemeManager.BRAND_BLUE if active else ThemeManager.ink_soft())
 		btn.add_theme_color_override("font_pressed_color", ThemeManager.BRAND_BLUE)
 
 
 func _show_tab(tab_id: String) -> void:
 	_current_tab = tab_id
+	_screen_kind = "tab"
 	_update_nav_highlight()
 	for child in _content.get_children():
 		child.queue_free()
@@ -140,6 +148,10 @@ func _show_tab(tab_id: String) -> void:
 
 
 func _open_game(game_id: String, dept_id: String, difficulty: int) -> void:
+	_screen_kind = "game"
+	_screen_game_id = game_id
+	_screen_dept = dept_id
+	_screen_difficulty = difficulty
 	_launch_game(_make_game_screen(game_id) as GameScreenBase, dept_id, difficulty)
 
 
@@ -153,6 +165,7 @@ func _start_workout() -> void:
 
 
 func _show_workout_preview() -> void:
+	_screen_kind = "preview"
 	for child in _content.get_children():
 		child.queue_free()
 	var screen := WorkoutPreviewScreen.new()
@@ -177,6 +190,10 @@ func _run_workout_item() -> void:
 		_show_workout_summary()
 		return
 	var game := _make_game_screen(String(item.get("game_id", ""))) as GameScreenBase
+	_screen_kind = "game"
+	_screen_game_id = String(item.get("game_id", ""))
+	_screen_dept = String(item.get("department", "arithmetic"))
+	_screen_difficulty = int(item.get("difficulty", 0))
 	# Set identity before start_game; start_game clears stale state and
 	# records this as the queued exercise for skip/finish guards.
 	game.workout_mode = true
@@ -207,6 +224,7 @@ func _workout_skip_current(screen: GameScreenBase) -> void:
 
 
 func _show_workout_summary() -> void:
+	_screen_kind = "summary"
 	for child in _content.get_children():
 		child.queue_free()
 	var screen := WorkoutSummaryScreen.new()
@@ -225,6 +243,51 @@ func _show_workout_summary() -> void:
 
 func _exit_workout_to_home() -> void:
 	_show_tab("home")
+
+
+func _refresh_nav() -> void:
+	if is_instance_valid(_nav_bg):
+		var nav_style := StyleBoxFlat.new()
+		nav_style.bg_color = Color("#FFFFFF")
+		nav_style.border_color = ThemeManager.line_color()
+		nav_style.set_border_width_all(2 if ThemeManager.high_contrast() else 1)
+		nav_style.content_margin_left = 10
+		nav_style.content_margin_right = 10
+		nav_style.content_margin_top = 8
+		nav_style.content_margin_bottom = 10
+		_nav_bg.add_theme_stylebox_override("panel", nav_style)
+	for tid in _nav_buttons.keys():
+		var btn: Button = _nav_buttons[tid]
+		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(12))
+	_update_nav_highlight()
+
+
+func _on_display_settings_changed() -> void:
+	# Text size or high contrast changed in Profile. Rebuild the tab bar
+	# and the current screen with the new values. Moving state happens
+	# only through the normal navigation paths, e.g. a workout replay
+	# rebuild starts a fresh replay of the same exercise.
+	_refresh_nav()
+	match _screen_kind:
+		"tab":
+			_show_tab(_current_tab)
+		"preview":
+			_show_workout_preview()
+		"summary":
+			_show_workout_summary()
+		"game":
+			var screen := _content.get_child(0) as GameScreenBase
+			if is_instance_valid(screen) and bool(screen.get("workout_replay")):
+				# Keep replay-only routing across the rebuild. _run_workout_item
+				# starts the queued exercise fresh; the replay below restores
+				# its Next/Skip/End routing only if the old screen was a replay.
+				var was_replay := bool(screen.get("workout_replay"))
+				_run_workout_item()
+				var fresh := _content.get_child(0) as GameScreenBase
+				if was_replay and is_instance_valid(fresh):
+					fresh.set("workout_replay", true)
+			else:
+				_open_game(_screen_game_id, _screen_dept, _screen_difficulty)
 
 
 func _make_game_screen(game_id: String) -> Control:

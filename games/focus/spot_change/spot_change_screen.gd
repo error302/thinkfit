@@ -37,7 +37,7 @@ func build_ui() -> void:
 	rng.seed = int(Time.get_ticks_msec() % 100000000) + difficulty * 59
 	_scene = SCENES[rng.randi_range(0, SCENES.size() - 1)]
 	var items: Array = _scene["items"]
-	_status_label = ThemeManager.make_label("Scene A — memorise:", 17, ThemeManager.INK, true)
+	_status_label = ThemeManager.make_label("Scene A — memorise:", 17, ThemeManager.ink(), true)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_status_label)
 	var grid_a := _make_grid(items, false, -1)
@@ -61,7 +61,7 @@ func _make_grid(items: Array, interactive: bool, changed_index: int) -> GridCont
 		btn.text = String(items[i])
 		btn.custom_minimum_size = Vector2(96, 84)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.add_theme_font_size_override("font_size", 34)
+		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(34))
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.disabled = not interactive
 		if interactive:
@@ -81,7 +81,7 @@ func _on_pick(index: int, _btn: Button) -> void:
 		], "")
 		var again := make_again_button("Play again", ThemeManager.dept_color("focus"))
 		_stack.add_child(again)
-		var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+		var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 		back_btn.pressed.connect(func() -> void: back_pressed.emit())
 		_stack.add_child(back_btn)
 	else:

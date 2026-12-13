@@ -17,7 +17,7 @@ func build_ui() -> void:
 	_stack = make_header("Equation Lab", "Missing operators, balances and algebra — one step at a time")
 	_mistakes = 0
 	_hints_used = 0
-	_status_label = ThemeManager.make_label("", 15, ThemeManager.INK)
+	_status_label = ThemeManager.make_label("", 15, ThemeManager.ink())
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_new_question()
 
@@ -47,7 +47,7 @@ func _new_question() -> void:
 				_answer = _a - _b
 			else:
 				_answer = _a * _b
-			_question_label = ThemeManager.make_label("%d %s %d = ?" % [_a, op, _b], 30, ThemeManager.INK, true)
+			_question_label = ThemeManager.make_label("%d %s %d = ?" % [_a, op, _b], 30, ThemeManager.ink(), true)
 			_options = [op]
 			for other in ops:
 				if other != op:
@@ -58,14 +58,14 @@ func _new_question() -> void:
 			_a = rng.randi_range(3, 40)
 			_answer = rng.randi_range(2, 30)
 			_b = _a + _answer
-			_question_label = ThemeManager.make_label("%d + x = %d   →   x = ?" % [_a, _b], 26, ThemeManager.INK, true)
+			_question_label = ThemeManager.make_label("%d + x = %d   →   x = ?" % [_a, _b], 26, ThemeManager.ink(), true)
 			_options = [_answer, _answer + _a, _b - _answer, _answer + 1]
 		2:
 			# Percentage: p% of n
 			var p: int = int([10, 20, 25, 50, 75][rng.randi_range(0, 4)])
 			var n: int = int([40, 80, 100, 200, 60][rng.randi_range(0, 4)])
 			_answer = p * n / 100
-			_question_label = ThemeManager.make_label("%d%% of %d = ?" % [p, n], 28, ThemeManager.INK, true)
+			_question_label = ThemeManager.make_label("%d%% of %d = ?" % [p, n], 28, ThemeManager.ink(), true)
 			_options = [_answer, _answer + p, maxi(1, _answer - 5), _answer * 2]
 		_:
 			# Order of operations: a + b × c
@@ -73,7 +73,7 @@ func _new_question() -> void:
 			_b = rng.randi_range(2, 9)
 			var c: int = rng.randi_range(2, 9)
 			_answer = _a + _b * c
-			_question_label = ThemeManager.make_label("%d + %d × %d = ?" % [_a, _b, c], 28, ThemeManager.INK, true)
+			_question_label = ThemeManager.make_label("%d + %d × %d = ?" % [_a, _b, c], 28, ThemeManager.ink(), true)
 			_options = [_answer, (_a + _b) * c, _a + _b + c, _answer + _b]
 	_question_label.name = "q_label"
 	_question_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -92,7 +92,7 @@ func _new_question() -> void:
 		var value: Variant = opt
 		btn.pressed.connect(func() -> void: _on_answer(value))
 		grid.add_child(btn)
-	var hint_btn := ThemeManager.make_button("Hint", Color("#E8EBF7"), ThemeManager.INK)
+	var hint_btn := ThemeManager.make_button("Hint", Color("#E8EBF7"), ThemeManager.ink())
 	hint_btn.name = "q_hint"
 	hint_btn.pressed.connect(_on_hint)
 	_stack.add_child(hint_btn)

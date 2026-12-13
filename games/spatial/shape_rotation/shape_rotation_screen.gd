@@ -22,7 +22,7 @@ func build_ui() -> void:
 	_stack = make_header("Shape Rotation", "Which shape matches the target after rotation — not reflection?")
 	_mistakes = 0
 	_hints_used = 0
-	_status_label = ThemeManager.make_label("Target (top) — pick its rotated twin below.", 16, ThemeManager.INK, true)
+	_status_label = ThemeManager.make_label("Target (top) — pick its rotated twin below.", 16, ThemeManager.ink(), true)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_status_label)
 	_target_box = GridContainer.new()
@@ -144,7 +144,7 @@ func _on_choose(correct: bool, shape_name: String) -> void:
 		], "")
 		var again := make_again_button("Next shape", ThemeManager.dept_color("spatial"))
 		_stack.add_child(again)
-		var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+		var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 		back_btn.pressed.connect(func() -> void: back_pressed.emit())
 		_stack.add_child(back_btn)
 	else:

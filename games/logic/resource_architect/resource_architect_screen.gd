@@ -20,10 +20,10 @@ func build_ui() -> void:
 	_hints_used = 0
 	_order.clear()
 	_generate()
-	_status_label = ThemeManager.make_label("", 15, ThemeManager.INK)
+	_status_label = ThemeManager.make_label("", 15, ThemeManager.ink())
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(_status_label)
-	_route_label = ThemeManager.make_label("", 17, ThemeManager.INK, true)
+	_route_label = ThemeManager.make_label("", 17, ThemeManager.ink(), true)
 	_route_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_route_label)
 	_house_box = VBoxContainer.new()
@@ -33,7 +33,7 @@ func build_ui() -> void:
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	var undo := ThemeManager.make_button("Undo", Color("#E8EBF7"), ThemeManager.INK)
+	var undo := ThemeManager.make_button("Undo", Color("#E8EBF7"), ThemeManager.ink())
 	undo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	undo.pressed.connect(func() -> void:
 		if not _order.is_empty():
@@ -118,7 +118,7 @@ func _rebuild_houses() -> void:
 	for i in range(1, _houses.size()):
 		var house: Dictionary = _houses[i]
 		var visited_pos := _order.find(i)
-		var btn := ThemeManager.make_button("%s (%d, %d) %s" % [String(house["name"]), int(house["x"]), int(house["y"]), "— stop %d ✓" % (visited_pos + 1) if visited_pos >= 0 else ""], ThemeManager.dept_color("logic") if visited_pos < 0 else Color("#9AD1A5"), Color.WHITE if visited_pos < 0 else ThemeManager.INK)
+		var btn := ThemeManager.make_button("%s (%d, %d) %s" % [String(house["name"]), int(house["x"]), int(house["y"]), "— stop %d ✓" % (visited_pos + 1) if visited_pos >= 0 else ""], ThemeManager.dept_color("logic") if visited_pos < 0 else Color("#9AD1A5"), Color.WHITE if visited_pos < 0 else ThemeManager.ink())
 		btn.custom_minimum_size = Vector2(0, 52)
 		var idx := i
 		btn.pressed.connect(func() -> void:

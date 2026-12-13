@@ -65,8 +65,8 @@ func show_screen() -> void:
 	stack.add_theme_constant_override("separation", 16)
 	margin.add_child(stack)
 
-	stack.add_child(ThemeManager.make_label("Train", 28, ThemeManager.INK, true))
-	stack.add_child(ThemeManager.make_label("Six departments. 24 games. Pick a workout or dive into a zone.", 15, ThemeManager.INK_SOFT))
+	stack.add_child(ThemeManager.make_label("Train", 28, ThemeManager.ink(), true))
+	stack.add_child(ThemeManager.make_label("Six departments. 24 games. Pick a workout or dive into a zone.", 15, ThemeManager.ink_soft()))
 
 	for dept_id in ["arithmetic", "memory", "logic", "critical", "focus", "spatial"]:
 		stack.add_child(_department_section(dept_id))
@@ -80,9 +80,9 @@ func _department_section(dept_id: String) -> Control:
 	header.add_theme_constant_override("separation", 10)
 	var dot := ThemeManager.make_chip(ThemeManager.DEPARTMENT_ICONS.get(dept_id, "●"), color)
 	header.add_child(dot)
-	header.add_child(ThemeManager.make_label(ThemeManager.DEPARTMENT_NAMES.get(dept_id, dept_id), 19, ThemeManager.INK, true))
+	header.add_child(ThemeManager.make_label(ThemeManager.DEPARTMENT_NAMES.get(dept_id, dept_id), 19, ThemeManager.ink(), true))
 	box.add_child(header)
-	box.add_child(ThemeManager.make_label("Level %d · %s" % [AppState.adaptive_level(dept_id), _dept_blurb(dept_id)], 13, ThemeManager.INK_SOFT))
+	box.add_child(ThemeManager.make_label("Level %d · %s" % [AppState.adaptive_level(dept_id), _dept_blurb(dept_id)], 13, ThemeManager.ink_soft()))
 	for game in GAMES.get(dept_id, []):
 		box.add_child(_game_card(dept_id, game, color))
 	return box
@@ -115,7 +115,7 @@ func _game_card(dept_id: String, game: Dictionary, color: Color) -> Button:
 	style.corner_radius_top_right = 18
 	style.corner_radius_bottom_left = 18
 	style.corner_radius_bottom_right = 18
-	style.border_color = ThemeManager.LINE
+	style.border_color = ThemeManager.line_color()
 	style.set_border_width_all(1)
 	style.content_margin_left = 16
 	style.content_margin_right = 16
@@ -128,8 +128,8 @@ func _game_card(dept_id: String, game: Dictionary, color: Color) -> Button:
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", hover)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.add_theme_color_override("font_color", ThemeManager.INK)
-	button.add_theme_font_size_override("font_size", 16)
+	button.add_theme_color_override("font_color", ThemeManager.ink())
+	button.add_theme_font_size_override("font_size", ThemeManager.scaled(16))
 	button.text = "%s  %s\n%s" % [String(game.get("icon", "●")), String(game.get("name", "")), String(game.get("desc", ""))]
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var gid := String(game.get("id", ""))

@@ -35,15 +35,15 @@ func build_ui() -> void:
 	var scene_box := VBoxContainer.new()
 	scene_box.add_theme_constant_override("separation", 10)
 	scene.add_child(scene_box)
-	scene_box.add_child(ThemeManager.make_label(room["name"], 22, ThemeManager.INK, true))
-	var items_text := ThemeManager.make_label("", 18, ThemeManager.INK)
+	scene_box.add_child(ThemeManager.make_label(room["name"], 22, ThemeManager.ink(), true))
+	var items_text := ThemeManager.make_label("", 18, ThemeManager.ink())
 	items_text.text = "  ·  ".join(room["items"])
 	items_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	scene_box.add_child(items_text)
-	scene_box.add_child(ThemeManager.make_label("Look carefully — positions matter. The scene will disappear.", 13, ThemeManager.INK_SOFT))
+	scene_box.add_child(ThemeManager.make_label("Look carefully — positions matter. The scene will disappear.", 13, ThemeManager.ink_soft()))
 	_stack.add_child(scene)
 
-	_status_label = ThemeManager.make_label("Memorise…", 16, ThemeManager.INK, true)
+	_status_label = ThemeManager.make_label("Memorise…", 16, ThemeManager.ink(), true)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_status_label)
 	_questions_box = VBoxContainer.new()
@@ -77,7 +77,7 @@ func _show_question(index: int) -> void:
 		return
 	_q_index = index
 	var q: Dictionary = questions[index]
-	_questions_box.add_child(ThemeManager.make_label(String(q["q"]), 19, ThemeManager.INK, true))
+	_questions_box.add_child(ThemeManager.make_label(String(q["q"]), 19, ThemeManager.ink(), true))
 	var choices: Array = q["choices"]
 	for i in range(choices.size()):
 		var btn := ThemeManager.make_button(String(choices[i]), ThemeManager.dept_color("memory"))
@@ -85,14 +85,14 @@ func _show_question(index: int) -> void:
 		var choice_idx := i
 		btn.pressed.connect(func() -> void: _on_choice(choice_idx, q))
 		_questions_box.add_child(btn)
-	var hint_btn := ThemeManager.make_button("Hint — show the room again", Color("#E8EBF7"), ThemeManager.INK)
+	var hint_btn := ThemeManager.make_button("Hint — show the room again", Color("#E8EBF7"), ThemeManager.ink())
 	hint_btn.pressed.connect(func() -> void:
 		_hints_used += 1
 		_status_label.text = "Peek again — hint used."
 		AudioManager.play_click()
 		# Re-show questions summary by flashing the items via status is avoided;
 		# a full re-show would restart the timer, so instead reveal a text cue.
-		_questions_box.add_child(ThemeManager.make_label("Cue: " + " · ".join(_room.get("items", [])), 13, ThemeManager.INK_SOFT))
+		_questions_box.add_child(ThemeManager.make_label("Cue: " + " · ".join(_room.get("items", [])), 13, ThemeManager.ink_soft()))
 	)
 	_questions_box.add_child(hint_btn)
 
@@ -121,6 +121,6 @@ func _finish() -> void:
 	], "")
 	var again := make_again_button("Another room", ThemeManager.dept_color("memory"))
 	_stack.add_child(again)
-	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	_stack.add_child(back_btn)

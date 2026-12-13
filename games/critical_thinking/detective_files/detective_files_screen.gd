@@ -63,23 +63,23 @@ func build_ui() -> void:
 	_case = CASES[rng.randi_range(0, CASES.size() - 1)]
 	var case_data: Dictionary = _case
 
-	var title := ThemeManager.make_label(String(case_data["title"]), 22, ThemeManager.INK, true)
+	var title := ThemeManager.make_label(String(case_data["title"]), 22, ThemeManager.ink(), true)
 	_stack.add_child(title)
-	var story := ThemeManager.make_label(String(case_data["story"]), 16, ThemeManager.INK)
+	var story := ThemeManager.make_label(String(case_data["story"]), 16, ThemeManager.ink())
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(story)
 
-	_stack.add_child(ThemeManager.make_label("Evidence:", 17, ThemeManager.INK, true))
+	_stack.add_child(ThemeManager.make_label("Evidence:", 17, ThemeManager.ink(), true))
 	for line in case_data["evidence"]:
-		var bullet := ThemeManager.make_label("•  " + String(line), 15, ThemeManager.INK)
+		var bullet := ThemeManager.make_label("•  " + String(line), 15, ThemeManager.ink())
 		bullet.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_stack.add_child(bullet)
 
-	_status_label = ThemeManager.make_label("", 15, ThemeManager.INK)
+	_status_label = ThemeManager.make_label("", 15, ThemeManager.ink())
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(_status_label)
 
-	_stack.add_child(ThemeManager.make_label(String(case_data["question"]), 18, ThemeManager.INK, true))
+	_stack.add_child(ThemeManager.make_label(String(case_data["question"]), 18, ThemeManager.ink(), true))
 	var choices: Array = case_data["choices"]
 	for i in range(choices.size()):
 		var btn := ThemeManager.make_button(String(choices[i]), ThemeManager.dept_color("critical"))
@@ -89,7 +89,7 @@ func build_ui() -> void:
 		btn.pressed.connect(func() -> void: _on_choice(idx, case_data))
 		_stack.add_child(btn)
 
-	var hint := ThemeManager.make_button("Hint", Color("#E8EBF7"), ThemeManager.INK)
+	var hint := ThemeManager.make_button("Hint", Color("#E8EBF7"), ThemeManager.ink())
 	hint.pressed.connect(func() -> void:
 		_hints_used += 1
 		_status_label.text = "Hint: cross out choices the evidence contradicts. If two remain, choose 'not enough evidence' when neither is proven."
@@ -109,7 +109,7 @@ func _on_choice(idx: int, case_data: Dictionary) -> void:
 		], "")
 		var again := make_again_button("Next case", ThemeManager.dept_color("critical"))
 		_stack.add_child(again)
-		var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+		var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 		back_btn.pressed.connect(func() -> void: back_pressed.emit())
 		_stack.add_child(back_btn)
 	else:

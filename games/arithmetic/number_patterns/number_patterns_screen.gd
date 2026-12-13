@@ -18,15 +18,15 @@ func build_ui() -> void:
 	_hints_used = 0
 	_new_question()
 
-	_status_label = ThemeManager.make_label("", 15, ThemeManager.INK)
+	_status_label = ThemeManager.make_label("", 15, ThemeManager.ink())
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(_status_label)
 
-	_stack.add_child(ThemeManager.make_label("Next number:", 15, ThemeManager.INK_SOFT, true))
+	_stack.add_child(ThemeManager.make_label("Next number:", 15, ThemeManager.ink_soft(), true))
 	_answer_edit = LineEdit.new()
 	_answer_edit.placeholder_text = "Type your answer"
 	_answer_edit.custom_minimum_size = Vector2(0, 52)
-	_answer_edit.add_theme_font_size_override("font_size", 20)
+	_answer_edit.add_theme_font_size_override("font_size", ThemeManager.scaled(20))
 	_stack.add_child(_answer_edit)
 
 	var row := HBoxContainer.new()
@@ -93,7 +93,7 @@ func _new_question() -> void:
 	var display: Array = []
 	for n in _sequence:
 		display.append(str(n))
-	var label := ThemeManager.make_label("Sequence: " + ",  ".join(display) + ",  ?", 26, ThemeManager.INK, true)
+	var label := ThemeManager.make_label("Sequence: " + ",  ".join(display) + ",  ?", 26, ThemeManager.ink(), true)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if is_instance_valid(_stack):
 		_stack.add_child(label)

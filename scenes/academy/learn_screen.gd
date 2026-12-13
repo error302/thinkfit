@@ -41,8 +41,8 @@ func show_screen() -> void:
 	stack.add_theme_constant_override("separation", 14)
 	margin.add_child(stack)
 
-	stack.add_child(ThemeManager.make_label("Learn", 28, ThemeManager.INK, true))
-	stack.add_child(ThemeManager.make_label("Short lessons, then practice. Explanations are always free.", 15, ThemeManager.INK_SOFT))
+	stack.add_child(ThemeManager.make_label("Learn", 28, ThemeManager.ink(), true))
+	stack.add_child(ThemeManager.make_label("Short lessons, then practice. Explanations are always free.", 15, ThemeManager.ink_soft()))
 
 	for lesson in LESSONS:
 		stack.add_child(_lesson_card(lesson))
@@ -60,8 +60,8 @@ func _lesson_card(lesson: Dictionary) -> Control:
 	head.add_theme_constant_override("separation", 8)
 	head.add_child(ThemeManager.make_chip(ThemeManager.DEPARTMENT_NAMES.get(dept_id, dept_id), color))
 	box.add_child(head)
-	box.add_child(ThemeManager.make_label(String(lesson.get("title", "")), 18, ThemeManager.INK, true))
-	var text := ThemeManager.make_label(String(lesson.get("body", "")), 15, ThemeManager.INK)
+	box.add_child(ThemeManager.make_label(String(lesson.get("title", "")), 18, ThemeManager.ink(), true))
+	var text := ThemeManager.make_label(String(lesson.get("body", "")), 15, ThemeManager.ink())
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(text)
 	var game_id := String(lesson.get("game", "math_grid"))

@@ -21,7 +21,7 @@ func build_ui() -> void:
 	_moves = 0
 	_history.clear()
 	_setup_board()
-	_status_label = ThemeManager.make_label("", 15, ThemeManager.INK)
+	_status_label = ThemeManager.make_label("", 15, ThemeManager.ink())
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(_status_label)
 	_board = Control.new()
@@ -33,7 +33,7 @@ func build_ui() -> void:
 	var controls := HBoxContainer.new()
 	controls.add_theme_constant_override("separation", 8)
 	for dir_name in ["←", "→", "↑", "↓"]:
-		var b := ThemeManager.make_button(dir_name, Color("#E8EBF7"), ThemeManager.INK, 22)
+		var b := ThemeManager.make_button(dir_name, Color("#E8EBF7"), ThemeManager.ink(), 22)
 		b.custom_minimum_size = Vector2(64, 56)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var d: String = String(dir_name)
@@ -42,7 +42,7 @@ func build_ui() -> void:
 	_stack.add_child(controls)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	var undo := ThemeManager.make_button("Undo", Color("#E8EBF7"), ThemeManager.INK)
+	var undo := ThemeManager.make_button("Undo", Color("#E8EBF7"), ThemeManager.ink())
 	undo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	undo.pressed.connect(func() -> void:
 		if not _history.is_empty():
@@ -58,7 +58,7 @@ func build_ui() -> void:
 		_status_label.text = "Hint: pull vertical blocks out of row 3 first, then slide the red block right."
 	)
 	row.add_child(hint)
-	var reset := ThemeManager.make_button("Reset", Color("#E8EBF7"), ThemeManager.INK)
+	var reset := ThemeManager.make_button("Reset", Color("#E8EBF7"), ThemeManager.ink())
 	reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reset.pressed.connect(func() -> void: start_game(department_id, difficulty))
 	row.add_child(reset)
@@ -161,7 +161,7 @@ func _win() -> void:
 	], "")
 	var again := make_again_button("Play again", ThemeManager.dept_color("logic"))
 	_stack.add_child(again)
-	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	_stack.add_child(back_btn)
 
@@ -187,7 +187,7 @@ func _redraw() -> void:
 		btn.position = origin + Vector2(float(int(block["x"])) * cell + 3, float(int(block["y"])) * cell + 3)
 		btn.size = Vector2(float(int(block["w"])) * cell - 6, float(int(block["h"])) * cell - 6)
 		btn.text = "★" if is_target else "▦"
-		btn.add_theme_font_size_override("font_size", 26)
+		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(26))
 		btn.focus_mode = Control.FOCUS_NONE
 		var color := Color("#F2604C") if is_target else Color("#F5A447") if bool(block.get("vertical", false)) else Color("#FFCF87")
 		var style := StyleBoxFlat.new()

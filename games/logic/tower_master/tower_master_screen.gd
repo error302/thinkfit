@@ -22,7 +22,7 @@ func build_ui() -> void:
 	_pegs = [[], [], []]
 	for d in range(_disc_count, 0, -1):
 		_pegs[0].append(d)
-	_status_label = ThemeManager.make_label("Tap a peg to pick up its top disc, then tap where to put it.", 15, ThemeManager.INK)
+	_status_label = ThemeManager.make_label("Tap a peg to pick up its top disc, then tap where to put it.", 15, ThemeManager.ink())
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(_status_label)
 
@@ -40,7 +40,7 @@ func build_ui() -> void:
 		discs.custom_minimum_size = Vector2(0, 190)
 		discs.alignment = BoxContainer.ALIGNMENT_END
 		col.add_child(discs)
-		var btn := ThemeManager.make_button("Peg %d %s" % [p + 1, ["(start)", "(spare)", "(target)"][p]], Color("#E8EBF7"), ThemeManager.INK)
+		var btn := ThemeManager.make_button("Peg %d %s" % [p + 1, ["(start)", "(spare)", "(target)"][p]], Color("#E8EBF7"), ThemeManager.ink())
 		var peg_idx := p
 		btn.pressed.connect(func() -> void: _on_peg(peg_idx))
 		col.add_child(btn)
@@ -81,7 +81,7 @@ func _redraw() -> void:
 			style.corner_radius_bottom_right = 8
 			panel.add_theme_stylebox_override("panel", style)
 			discs_box.add_child(panel)
-		var base := ThemeManager.make_label("▬▬▬", 16, ThemeManager.INK_SOFT)
+		var base := ThemeManager.make_label("▬▬▬", 16, ThemeManager.ink_soft())
 		base.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		discs_box.add_child(base)
 
@@ -132,6 +132,6 @@ func _win() -> void:
 	], "")
 	var again := make_again_button("Play again", ThemeManager.dept_color("logic"))
 	_stack.add_child(again)
-	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	_stack.add_child(back_btn)

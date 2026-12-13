@@ -42,16 +42,16 @@ func build_ui() -> void:
 	rng.seed = int(Time.get_ticks_msec() % 100000000) + difficulty * 29
 	var scenario: Dictionary = SCENARIOS[rng.randi_range(0, SCENARIOS.size() - 1)]
 
-	var claim := ThemeManager.make_label(String(scenario["claim"]), 19, ThemeManager.INK, true)
+	var claim := ThemeManager.make_label(String(scenario["claim"]), 19, ThemeManager.ink(), true)
 	claim.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(claim)
-	var ev := ThemeManager.make_label(String(scenario["evidence"]), 16, ThemeManager.INK)
+	var ev := ThemeManager.make_label(String(scenario["evidence"]), 16, ThemeManager.ink())
 	ev.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(ev)
-	_status_label = ThemeManager.make_label("", 15, ThemeManager.INK)
+	_status_label = ThemeManager.make_label("", 15, ThemeManager.ink())
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(_status_label)
-	_stack.add_child(ThemeManager.make_label(String(scenario["question"]), 17, ThemeManager.INK, true))
+	_stack.add_child(ThemeManager.make_label(String(scenario["question"]), 17, ThemeManager.ink(), true))
 	var choices: Array = scenario["choices"]
 	for i in range(choices.size()):
 		var btn := ThemeManager.make_button(String(choices[i]), ThemeManager.dept_color("critical"))
@@ -60,7 +60,7 @@ func build_ui() -> void:
 		var idx := i
 		btn.pressed.connect(func() -> void: _on_choice(idx, scenario))
 		_stack.add_child(btn)
-	var hint := ThemeManager.make_button("Hint", Color("#E8EBF7"), ThemeManager.INK)
+	var hint := ThemeManager.make_button("Hint", Color("#E8EBF7"), ThemeManager.ink())
 	hint.pressed.connect(func() -> void:
 		_hints_used += 1
 		_status_label.text = "Hint: ask three questions — Was there a comparison? Was the sample big enough? Is there another explanation?"
@@ -78,7 +78,7 @@ func _on_choice(idx: int, scenario: Dictionary) -> void:
 		], "")
 		var again := make_again_button("Next scenario", ThemeManager.dept_color("critical"))
 		_stack.add_child(again)
-		var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+		var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 		back_btn.pressed.connect(func() -> void: back_pressed.emit())
 		_stack.add_child(back_btn)
 	else:

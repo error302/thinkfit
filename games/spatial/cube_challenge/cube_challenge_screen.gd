@@ -35,10 +35,10 @@ func build_ui() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(Time.get_ticks_msec() % 100000000) + difficulty * 71
 	var q: Dictionary = QUESTIONS[rng.randi_range(0, QUESTIONS.size() - 1)]
-	var prompt := ThemeManager.make_label(String(q["q"]), 18, ThemeManager.INK, true)
+	var prompt := ThemeManager.make_label(String(q["q"]), 18, ThemeManager.ink(), true)
 	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(prompt)
-	_status_label = ThemeManager.make_label("", 15, ThemeManager.INK)
+	_status_label = ThemeManager.make_label("", 15, ThemeManager.ink())
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(_status_label)
 	var choices: Array = q["choices"]
@@ -49,7 +49,7 @@ func build_ui() -> void:
 		var idx := i
 		btn.pressed.connect(func() -> void: _on_choice(idx, q))
 		_stack.add_child(btn)
-	var hint := ThemeManager.make_button("Hint", Color("#E8EBF7"), ThemeManager.INK)
+	var hint := ThemeManager.make_button("Hint", Color("#E8EBF7"), ThemeManager.ink())
 	hint.pressed.connect(func() -> void:
 		_hints_used += 1
 		_status_label.text = "Hint: pick the centre face as your base. Flaps around it become the sides; the square beyond a flap becomes the top — opposite the base."
@@ -67,7 +67,7 @@ func _on_choice(idx: int, q: Dictionary) -> void:
 		], "")
 		var again := make_again_button("Next question", ThemeManager.dept_color("spatial"))
 		_stack.add_child(again)
-		var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+		var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 		back_btn.pressed.connect(func() -> void: back_pressed.emit())
 		_stack.add_child(back_btn)
 	else:

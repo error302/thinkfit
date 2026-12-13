@@ -25,10 +25,10 @@ func build_ui() -> void:
 		_cols = 5
 		_rows = 4
 	_phase = "memorise"
-	_status_label = ThemeManager.make_label("Get ready…", 17, ThemeManager.INK, true)
+	_status_label = ThemeManager.make_label("Get ready…", 17, ThemeManager.ink(), true)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_status_label)
-	_timer_label = ThemeManager.make_label("", 14, ThemeManager.INK_SOFT)
+	_timer_label = ThemeManager.make_label("", 14, ThemeManager.ink_soft())
 	_timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stack.add_child(_timer_label)
 	_build_grid()
@@ -48,7 +48,7 @@ func _build_grid() -> void:
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		btn.focus_mode = Control.FOCUS_NONE
-		btn.add_theme_font_size_override("font_size", 22)
+		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(22))
 		btn.disabled = true
 		var idx := i
 		btn.pressed.connect(func() -> void: _on_cell(idx))
@@ -158,6 +158,6 @@ func _finish_round() -> void:
 	], "")
 	var again := make_again_button("Play again", ThemeManager.dept_color("memory"))
 	_stack.add_child(again)
-	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.INK)
+	var back_btn := ThemeManager.make_button("Back to training", Color("#E8EBF7"), ThemeManager.ink())
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	_stack.add_child(back_btn)

@@ -90,7 +90,7 @@ func make_header(title: String, subtitle: String) -> VBoxContainer:
 	margin.add_child(stack)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
-	var back := ThemeManager.make_button("← Leave" if in_workout else "← Back", Color("#E8EBF7"), ThemeManager.INK)
+	var back := ThemeManager.make_button("← Leave" if in_workout else "← Back", Color("#E8EBF7"), ThemeManager.ink())
 	back.custom_minimum_size = Vector2(104, 48)
 	back.pressed.connect(func() -> void:
 		AudioManager.play_click()
@@ -101,7 +101,7 @@ func make_header(title: String, subtitle: String) -> VBoxContainer:
 	)
 	top.add_child(back)
 	if in_workout:
-		var skip_btn := ThemeManager.make_button("Skip →", Color("#E8EBF7"), ThemeManager.INK)
+		var skip_btn := ThemeManager.make_button("Skip →", Color("#E8EBF7"), ThemeManager.ink())
 		skip_btn.custom_minimum_size = Vector2(88, 48)
 		skip_btn.pressed.connect(func() -> void:
 			AudioManager.play_click()
@@ -113,11 +113,11 @@ func make_header(title: String, subtitle: String) -> VBoxContainer:
 		top.add_child(skip_btn)
 	var titles := VBoxContainer.new()
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	titles.add_child(ThemeManager.make_label(title, 24, ThemeManager.INK, true))
+	titles.add_child(ThemeManager.make_label(title, 24, ThemeManager.ink(), true))
 	var subtitle_text := subtitle
 	if in_workout and workout_label != "":
 		subtitle_text = "%s · %s" % [subtitle, workout_label]
-	titles.add_child(ThemeManager.make_label(subtitle_text, 13, ThemeManager.INK_SOFT))
+	titles.add_child(ThemeManager.make_label(subtitle_text, 13, ThemeManager.ink_soft()))
 	top.add_child(titles)
 	stack.add_child(top)
 	return stack
@@ -129,9 +129,9 @@ func show_result_panel(stack: VBoxContainer, title: String, lines: Array, xp_tex
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	panel.add_child(box)
-	box.add_child(ThemeManager.make_label(title, 22, ThemeManager.INK, true))
+	box.add_child(ThemeManager.make_label(title, 22, ThemeManager.ink(), true))
 	for line in lines:
-		box.add_child(ThemeManager.make_label(String(line), 15, ThemeManager.INK))
+		box.add_child(ThemeManager.make_label(String(line), 15, ThemeManager.ink()))
 	if xp_text != "":
 		box.add_child(ThemeManager.make_label(xp_text, 15, ThemeManager.dept_color(department_id), true))
 	stack.add_child(panel)
@@ -146,7 +146,7 @@ func show_result_panel(stack: VBoxContainer, title: String, lines: Array, xp_tex
 			workout_next_pressed.emit()
 		)
 		stack.add_child(next_btn)
-		var end_btn := ThemeManager.make_button("End workout", Color("#E8EBF7"), ThemeManager.INK)
+		var end_btn := ThemeManager.make_button("End workout", Color("#E8EBF7"), ThemeManager.ink())
 		end_btn.pressed.connect(func() -> void:
 			AudioManager.play_click()
 			workout_end_pressed.emit()
