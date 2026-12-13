@@ -26,3 +26,8 @@
 - 50 achievements: added Comeback Champion, Precision Thinker, and Silver/Platinum/Master mastery milestones on the existing stats.
 - Progress screen now also shows the next mastery tier for each department.
 - Verified headlessly (throwaway `_audit7`, result `AUDIT7_BAD=0`); see TESTING.md.
+
+## Workout main-path test milestone (2026-12-13)
+
+- Kept headless test `tests/test_workout_main_path.tscn`: drives a workout through the real main scene (splash → preview → game → finish/skip/replay), not `WorkoutManager` alone. Result `TEST_WORKOUT_BAD=0`; see TESTING.md.
+- Bug fix found by the test: `GameScreenBase.start_game` cleared the workout identity main had just set, so a workout finish routed as free training and the queue never advanced (XP still granted, workout never completable through the real flow). `start_game` now keeps the identity; in-game New/Reset buttons use `_restart_keep_workout`.

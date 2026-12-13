@@ -18,6 +18,8 @@ Godot executable used: `Godot_v4.7.2-stable_win64_console.exe` (v4.7.2).
 
 11. **Achievements/mastery audit (throwaway `_audit7`)** — 50 achievements, every id has an unlock call site (static scan: 50 defined, 50 called, 0 dead, 0 duplicates); Comeback Champion unlocks on the second imperfect puzzle, Precision Thinker after 5 puzzles at 90%+ in a row, Silver/Platinum/Master mastery achievements unlock at their tiers, `mastery_next` returns the next tier target and is empty at Master, Zen and Daily Puzzle flags unlock. Result: `AUDIT7_BAD=0`.
 
+12. **Workout main-path test (`tests/test_workout_main_path.tscn`, kept)** — instantiates the real `main.tscn`, finishes the splash, drives `_start_workout` → preview → `_begin_workout_run` → `_run_workout_item`, then calls `finish_session` on the launched screen: queue index 0→1 and 1→2 through main's `session_finished` router with exactly one puzzle/XP gain each; a post-finish Skip (screen signal, `WorkoutManager.skip_current_for`, and `main._workout_skip_current`) changes nothing; a replay via the real again button (`make_again_button` → `workout_replay`) finishes with no XP, no puzzle/stat, and no queue move. Result: `TEST_WORKOUT_BAD=0`, exit 0. This test found and now guards a real bug: `GameScreenBase.start_game` cleared `workout_mode`/`workout_game_id` after main had set them, so workout finishes routed as free training and the queue never advanced; fixed in `game_screen_base.gd` (identity kept, restart helper `_restart_keep_workout` for in-game New/Reset buttons).
+
 ## Not yet done
 
 - On-device Android testing — export needs Godot 4.7.2 templates + Java SDK path set in Editor Settings, then a phone/emulator (none attached).

@@ -272,8 +272,8 @@ func _run_workout_item() -> void:
 	_screen_game_id = String(item.get("game_id", ""))
 	_screen_dept = String(item.get("department", "arithmetic"))
 	_screen_difficulty = int(item.get("difficulty", 0))
-	# Set identity before start_game; start_game clears stale state and
-	# records this as the queued exercise for skip/finish guards.
+	# Set identity before start_game; start_game keeps it, so the finish
+	# routes as this queued exercise for the skip/finish guards.
 	game.workout_mode = true
 	game.workout_game_id = String(item.get("game_id", ""))
 	game.workout_label = "%d of %d · Daily workout" % [WorkoutManager.current_index() + 1, WorkoutManager.total_exercises()]
