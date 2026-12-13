@@ -41,7 +41,7 @@ Last updated: 2026-12-13 (features + modes milestone).
 - Math Grid "Show me how": step-by-step undo reasoning from the solver solution.
 - Friend challenge codes: `TF1-GAME-DIFF-SEED-CHECKSUM`, offline round-trip verified.
 - Printable packs: generates a 6-puzzle Math Grid text pack in `user://thinkfit_puzzle_pack.txt`.
-- Shareable week card: renders a PNG progress image to `user://thinkfit_week_card.png` from Progress.
+- Shareable week card: draws the week's puzzles, workouts, XP, rank and streak as readable text on a blue PNG (`user://thinkfit_week_card.png`) from Progress; proved by `tests/test_share_card.tscn`.
 - Font: Inter (OFL) bundled at `assets/fonts/Inter.ttf`, set as default font.
 - Kiswahili: first language pack (`core/tr.gd`) + English/Kiswahili chooser in Profile. Full screen translation is still reviewed work.
 - Monetization test double: `autoload/monetization_manager.gd` (fake purchase/ads, no SDK, no network).
