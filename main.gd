@@ -7,7 +7,6 @@ var _content: Control
 var _nav_buttons: Dictionary = {}
 var _current_tab := "home"
 var _splash_done := false
-var _workout_active := false
 
 
 func _ready() -> void:
@@ -105,7 +104,6 @@ func _update_nav_highlight() -> void:
 
 
 func _show_tab(tab_id: String) -> void:
-	_workout_active = false
 	_current_tab = tab_id
 	_update_nav_highlight()
 	for child in _content.get_children():
@@ -155,7 +153,6 @@ func _start_workout() -> void:
 
 
 func _show_workout_preview() -> void:
-	_workout_active = false
 	for child in _content.get_children():
 		child.queue_free()
 	var screen := WorkoutPreviewScreen.new()
@@ -168,7 +165,6 @@ func _show_workout_preview() -> void:
 
 
 func _begin_workout_run() -> void:
-	_workout_active = true
 	_run_workout_item()
 
 
@@ -211,7 +207,6 @@ func _workout_skip_current(screen: GameScreenBase) -> void:
 
 
 func _show_workout_summary() -> void:
-	_workout_active = false
 	for child in _content.get_children():
 		child.queue_free()
 	var screen := WorkoutSummaryScreen.new()
@@ -223,8 +218,7 @@ func _show_workout_summary() -> void:
 	if screen.has_signal("practice_again"):
 		screen.practice_again.connect(func() -> void: _begin_workout_run())
 	if screen.has_signal("train_zone"):
-		screen.train_zone.connect(func(dept_id: String) -> void:
-			_workout_active = false
+		screen.train_zone.connect(func(_dept_id: String) -> void:
 			_show_tab("train")
 		)
 
@@ -287,10 +281,3 @@ func _launch_game(screen: GameScreenBase, dept_id: String, difficulty: int) -> v
 		screen.workout_next_pressed.connect(func() -> void: _run_workout_item())
 		screen.workout_skip_pressed.connect(func() -> void: _workout_skip_current(screen))
 		screen.workout_end_pressed.connect(func() -> void: _exit_workout_to_home())
-		screen.workout_replay_started.connect(func() -> void:
-			# Replay started on this screen. The queue does not move.
-			# Next/Skip/End stay connected and work from the replay:
-			# Next returns to the queued exercise, Skip skips the queued
-			# exercise, End leaves the workout. Nothing to rewire here.
-			pass
-		)
