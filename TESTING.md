@@ -12,9 +12,13 @@ Godot executable used: `Godot_v4.7.2-stable_win64_console.exe` (v4.7.2).
 6. **10,000-puzzle validation** — throwaway headless scene generated 10,000 Math Grid puzzles (1,429 per band for bands 0–3, 1,428 for bands 4–6) and re-checked each one: exactly one solution under its tile inventory, all six equations hold on the completed board, given cells match the solution, tile count matches the hidden-cell count, centre cell hidden, unique generator seed. Result: 10,000 generated, 0 failures, 0 empty results. Per-band times ranged from ~1.3s (Beginner) to ~17.9s (Master). A separate 300-try-per-band rejection probe showed single-try acceptance from 100% (Beginner) down to 88.7% (Master), with rejection only from the generator's uniqueness check.
 7. **Large validation rerun with full counts** — headless scene called the single-try generator until 10,000 puzzles were verified unique, counting every try. Per band (Beginner→Grandmaster): tries 1429/1433/1443/1463/1451/1573/1501, rejected 0/4/14/34/23/145/73. Totals: 10,293 tries = 10,000 verified unique + 293 rejected, 0 failures. Each accepted puzzle was re-checked independently (one solution, valid equations, tile inventory, given cells, centre hidden).
 
+8. **New-features audit (throwaway `_audit5`)** — 45 achievements, mastery tiers (30 done/70% = Gold), challenge-code round-trip, workout lengths (Quick=2, Extended>=6), Mistake Notebook add/remove, monetization test double, all 24 games instantiate + `start_game` at 130% text/high contrast with no small text, Math Grid "Show me how" produces step lines. Result: `AUDIT5_BAD=0`.
+9. **10,000-puzzle rerun (2026-12-13)** — per-band tries 1428/1430/1433/1458/1452/1581/1520 = 10,302 tries; 9,996 verified unique (1,428/band) + 306 rejected by the uniqueness check; 0 failures. Each accepted puzzle re-checked for one solution and valid equations.
+10. **Android export attempt** — preset `Android Debug` (`com.error302studios.thinkfit`, arm64) fails on this PC: no export template at `.../export_templates/4.7.2.stable/android_debug.apk` and no Java SDK path in Editor Settings. No APK produced. No device attached (`adb devices` empty).
+
 ## Not yet done
 
-- On-device Android testing (no export attempted yet; no device/emulator run).
+- On-device Android testing — export needs Godot 4.7.2 templates + Java SDK path set in Editor Settings, then a phone/emulator (none attached).
 - Touch/drag interaction testing, screen-size matrix, accessibility configuration testing.
 - Save-corruption and migration tests beyond code review.
 - Performance measurements (FPS, memory, startup time).

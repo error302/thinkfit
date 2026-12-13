@@ -4,6 +4,8 @@ extends Control
 signal open_game(game_id: String, dept_id: String, difficulty: int)
 signal open_department(dept_id: String)
 signal start_workout
+signal open_modes
+signal open_print
 
 const GAMES := {
 	"arithmetic": [
@@ -67,6 +69,19 @@ func show_screen() -> void:
 
 	stack.add_child(ThemeManager.make_label("Train", 28, ThemeManager.ink(), true))
 	stack.add_child(ThemeManager.make_label("Six departments. 24 games. Pick a workout or dive into a zone.", 15, ThemeManager.ink_soft()))
+
+	var modes_btn := ThemeManager.make_button("Daily · Endless · Zen modes", Color("#25B5A1"))
+	modes_btn.pressed.connect(func() -> void:
+		AudioManager.play_click()
+		open_modes.emit()
+	)
+	stack.add_child(modes_btn)
+	var print_btn := ThemeManager.make_button("Printable puzzle packs", Color("#F5A447"))
+	print_btn.pressed.connect(func() -> void:
+		AudioManager.play_click()
+		open_print.emit()
+	)
+	stack.add_child(print_btn)
 
 	for dept_id in ["arithmetic", "memory", "logic", "critical", "focus", "spatial"]:
 		stack.add_child(_department_section(dept_id))

@@ -12,6 +12,8 @@ var _screen_kind := ""
 var _screen_game_id := ""
 var _screen_dept := ""
 var _screen_difficulty := 0
+var _screen_seed := -1
+var _screen_mode := ""
 
 
 func _ready() -> void:
@@ -145,14 +147,89 @@ func _show_tab(tab_id: String) -> void:
 		screen.start_workout.connect(func() -> void:
 			_start_workout()
 		)
+	if screen.has_signal("open_modes"):
+		screen.open_modes.connect(func() -> void: _show_modes())
+	if screen.has_signal("open_notebook"):
+		screen.open_notebook.connect(func() -> void: _show_notebook())
+	if screen.has_signal("open_challenge"):
+		screen.open_challenge.connect(func() -> void: _show_challenge())
+	if screen.has_signal("open_print"):
+		screen.open_print.connect(func() -> void: _show_print_packs())
 
 
 func _open_game(game_id: String, dept_id: String, difficulty: int) -> void:
+	if _screen_seed >= 0:
+		AppState.profile["forced_seed"] = _screen_seed
+		AppState.save()
 	_screen_kind = "game"
 	_screen_game_id = game_id
 	_screen_dept = dept_id
 	_screen_difficulty = difficulty
 	_launch_game(_make_game_screen(game_id) as GameScreenBase, dept_id, difficulty)
+
+
+func _show_modes() -> void:
+	_screen_kind = "modes"
+	for child in _content.get_children():
+		child.queue_free()
+	var screen := ModesScreen.new()
+	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_content.add_child(screen)
+	screen.show_screen()
+	screen.back_pressed.connect(func() -> void: _show_tab(_current_tab))
+	screen.open_game.connect(func(game_id: String, dept_id: String, difficulty: int) -> void:
+		_screen_seed = -1
+		_open_game(game_id, dept_id, difficulty)
+	)
+	screen.open_notebook.connect(func() -> void: _show_notebook())
+	screen.open_challenge.connect(func() -> void: _show_challenge())
+
+
+func _show_notebook() -> void:
+	_screen_kind = "notebook"
+	for child in _content.get_children():
+		child.queue_free()
+	var screen := MistakeNotebookScreen.new()
+	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_content.add_child(screen)
+	screen.show_screen()
+	screen.back_pressed.connect(func() -> void: _show_tab("train"))
+	screen.retry_entry.connect(func(entry: Dictionary, index: int) -> void:
+		var game_id := String(entry.get("game_id", "math_grid"))
+		var dept_id := String(entry.get("department", "arithmetic"))
+		var diff := int(entry.get("difficulty", 0))
+		var seed := int(entry.get("seed", -1))
+		AppState.profile["notebook_retry_index"] = index
+		AppState.save()
+		_screen_seed = seed
+		_open_game(game_id, dept_id, diff)
+	)
+
+
+func _show_challenge() -> void:
+	_screen_kind = "challenge"
+	for child in _content.get_children():
+		child.queue_free()
+	var screen := ChallengeScreen.new()
+	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_content.add_child(screen)
+	screen.show_screen()
+	screen.back_pressed.connect(func() -> void: _show_modes())
+	screen.open_game.connect(func(game_id: String, dept_id: String, difficulty: int, seed_value: int) -> void:
+		_screen_seed = seed_value
+		_open_game(game_id, dept_id, difficulty)
+	)
+
+
+func _show_print_packs() -> void:
+	_screen_kind = "print"
+	for child in _content.get_children():
+		child.queue_free()
+	var screen := PrintPacksScreen.new()
+	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_content.add_child(screen)
+	screen.show_screen()
+	screen.back_pressed.connect(func() -> void: _show_tab("profile"))
 
 
 func _open_department(_dept_id: String) -> void:
@@ -275,6 +352,14 @@ func _on_display_settings_changed() -> void:
 			_show_workout_preview()
 		"summary":
 			_show_workout_summary()
+		"modes":
+			_show_modes()
+		"notebook":
+			_show_notebook()
+		"challenge":
+			_show_challenge()
+		"print":
+			_show_print_packs()
 		"game":
 			var screen := _content.get_child(0) as GameScreenBase
 			if is_instance_valid(screen) and bool(screen.get("workout_replay")):

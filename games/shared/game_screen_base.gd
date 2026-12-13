@@ -17,6 +17,7 @@ var workout_next_text := "Next exercise →"
 var _recorded := false
 var _session_ended := false
 var _start_msec := 0
+var extra_result: Dictionary = {}
 
 
 func start_game(dept_id: String, diff: int) -> void:
@@ -59,6 +60,8 @@ func finish_session(correct: int, attempts: int, hints: int, completed: bool, ga
 		"difficulty": difficulty,
 		"workout_replay": was_replay,
 	}
+	for _k in extra_result.keys():
+		result[_k] = extra_result[_k]
 	session_finished.emit(result)
 	return result
 

@@ -4,6 +4,8 @@ extends Control
 signal open_game(game_id: String, dept_id: String, difficulty: int)
 signal open_department(dept_id: String)
 signal start_workout
+signal open_modes
+signal open_notebook
 
 var _root: VBoxContainer
 
@@ -91,6 +93,20 @@ func _add_margins(parent: VBoxContainer) -> void:
 			open_game.emit("math_grid", "arithmetic", int(active.get("difficulty", 0)))
 		)
 		resume_box.add_child(resume_btn)
+
+	var modes_btn := ThemeManager.make_button("Modes: Daily · Endless · Zen", Color("#25B5A1"))
+	modes_btn.pressed.connect(func() -> void:
+		AudioManager.play_click()
+		open_modes.emit()
+	)
+	parent.add_child(modes_btn)
+	var notebook_n := AppState.mistake_entries().size()
+	var notebook_btn := ThemeManager.make_button("Mistake Notebook (%d)" % notebook_n, Color("#9464E8"))
+	notebook_btn.pressed.connect(func() -> void:
+		AudioManager.play_click()
+		open_notebook.emit()
+	)
+	parent.add_child(notebook_btn)
 
 	parent.add_child(ThemeManager.make_label("Training zones", 20, ThemeManager.ink(), true))
 	var grid := GridContainer.new()

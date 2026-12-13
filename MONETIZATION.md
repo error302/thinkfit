@@ -1,6 +1,6 @@
 # Think Fit — Monetization
 
-Status: **no monetization is implemented.** There are no ads, no in-app purchases, no SDKs and no network calls in the current build. The game is fully playable offline with no account.
+Status: **test double implemented** (`autoload/monetization_manager.gd`); no real ads or payments. There are no ads, no in-app purchases, no SDKs and no network calls in the current build. The game is fully playable offline with no account.
 
 ## Planned model (from the master specification)
 
@@ -12,4 +12,4 @@ Status: **no monetization is implemented.** There are no ads, no in-app purchase
 ## Current build
 
 - Cost to run at launch: KSh 0 recurring infrastructure (no backend).
-- No purchase or ad code paths exist to test yet.
+- A fake adapter (`MonetizationManager`) exists for safe testing: instant fake purchases, no ads shown, no network. Real SDKs still need store + child-safety review.

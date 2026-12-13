@@ -56,6 +56,21 @@ func show_screen() -> void:
 	stack.add_child(_toggle_row("Reduced motion", "reduced_motion"))
 	stack.add_child(_toggle_row("High contrast", "high_contrast"))
 
+	stack.add_child(ThemeManager.make_label(Tr.t("Language"), 16, ThemeManager.ink(), true))
+	var lang_row := HBoxContainer.new()
+	lang_row.add_theme_constant_override("separation", 8)
+	for pair in [["en", "English"], ["sw", "Kiswahili"]]:
+		var code := String(pair[0])
+		var label_txt := String(pair[1])
+		var lb := ThemeManager.make_button(label_txt, ThemeManager.BRAND_BLUE if String(AppState.settings.get("language", "en")) == code else Color("#D8DCEC"), Color.WHITE if String(AppState.settings.get("language", "en")) == code else ThemeManager.ink())
+		var c := code
+		lb.pressed.connect(func() -> void:
+			AppState.settings["language"] = c
+			AppState.save()
+		)
+		lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lang_row.add_child(lb)
+	stack.add_child(lang_row)
 	stack.add_child(ThemeManager.make_label("Text size", 16, ThemeManager.ink(), true))
 	var text_row := HBoxContainer.new()
 	text_row.add_theme_constant_override("separation", 8)

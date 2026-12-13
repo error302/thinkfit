@@ -23,6 +23,7 @@ AppState="*res://autoload/app_state.gd"
 AudioManager="*res://autoload/audio_manager.gd"
 ThemeManager="*res://autoload/theme_manager.gd"
 WorkoutManager="*res://autoload/workout_manager.gd"
+MonetizationManager="*res://autoload/monetization_manager.gd"
 
 [display]
 

@@ -1,3 +1,4 @@
 .godot/
 *.tmp.json
 thinkfit_save.tmp.json
+build/

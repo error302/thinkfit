@@ -18,6 +18,12 @@ var _stack: VBoxContainer
 var _status: Label
 var _tile_box: HBoxContainer
 var _hint_label: Label
+var _how_label: Label
+var _zen_mode := false
+var _daily_mode := false
+var _endless_mode := false
+var _notebook_index := -1
+var _is_challenge := false
 var _finished := false
 
 
@@ -34,7 +40,22 @@ func build_ui() -> void:
 	_selected_tile = -1
 	_selected_cell = ""
 
-	var seed_value := int(Time.get_ticks_msec() % 100000000)
+	var forced_seed := int(AppState.profile.get("forced_seed", -1))
+	var seed_value := forced_seed if forced_seed >= 0 else int(Time.get_ticks_msec() % 100000000)
+	if forced_seed >= 0:
+		AppState.profile.erase("forced_seed")
+		AppState.save()
+	_zen_mode = bool(AppState.profile.get("zen_next", false))
+	_daily_mode = bool(AppState.profile.get("daily_puzzle_next", false))
+	_endless_mode = bool(AppState.profile.get("endless_next", false))
+	_is_challenge = bool(AppState.profile.get("challenge_next", false))
+	_notebook_index = int(AppState.profile.get("notebook_retry_index", -1))
+	AppState.profile.erase("zen_next")
+	AppState.profile.erase("daily_puzzle_next")
+	AppState.profile.erase("endless_next")
+	AppState.profile.erase("challenge_next")
+	AppState.profile.erase("notebook_retry_index")
+	extra_result = {"zen_mode": _zen_mode, "daily_puzzle": _daily_mode, "endless_mode": _endless_mode}
 	_puzzle = MathGridGenerator.generate(difficulty, seed_value)
 	if _puzzle.is_empty():
 		# Bounded fallback: try other seeds before giving up.
@@ -57,7 +78,7 @@ func build_ui() -> void:
 
 	var timer_row := HBoxContainer.new()
 	timer_row.add_theme_constant_override("separation", 10)
-	_status = ThemeManager.make_label("⏱ 0:00 · Tap a tile, then a cell — or drag tiles onto cells.", 14, ThemeManager.ink_soft())
+	_status = ThemeManager.make_label(("Zen mode — no timer. Tap a tile, then a cell." if _zen_mode else "⏱ 0:00 · Tap a tile, then a cell — or drag tiles onto cells."), 14, ThemeManager.ink_soft())
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	timer_row.add_child(_status)
 	_stack.add_child(timer_row)
@@ -95,6 +116,12 @@ func build_ui() -> void:
 	controls.add_child(check_btn)
 	_stack.add_child(controls)
 
+	var how_btn := ThemeManager.make_button("Show me how", ThemeManager.BRAND_BLUE)
+	how_btn.pressed.connect(_on_show_me_how)
+	_stack.add_child(how_btn)
+	_how_label = ThemeManager.make_label("", 14, ThemeManager.ink())
+	_how_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stack.add_child(_how_label)
 	var new_btn := ThemeManager.make_button("New puzzle", Color.WHITE, ThemeManager.ink())
 	new_btn.pressed.connect(func() -> void:
 		AppState.profile["active_puzzle"] = {}
@@ -107,6 +134,8 @@ func build_ui() -> void:
 	_timer.wait_time = 1.0
 	_timer.autostart = true
 	_timer.timeout.connect(func() -> void:
+		if _zen_mode:
+			return
 		_seconds += 1
 		if is_instance_valid(_status) and not _finished:
 			_status.text = "⏱ %d:%02d · Mistakes: %d · Hints: %d" % [_seconds / 60, _seconds % 60, _mistakes, _hints_used]
@@ -433,6 +462,20 @@ func _complete() -> void:
 	AudioManager.play_correct()
 	if difficulty >= 6:
 		AppState.unlock_achievement("grandmaster_puzzle")
+	if _mistakes > 0 or _hints_used > 0:
+		AppState.add_mistake({"game_id": "math_grid", "game_name": "Math Grid", "department": department_id, "difficulty": difficulty, "seed": int(_puzzle.get("seed", 0)), "summary": "Math Grid (%s): %d mistakes, %d hints" % [String(_puzzle.get("difficulty_name", "")), _mistakes, _hints_used]})
+	if _notebook_index >= 0:
+		AppState.remove_mistake(_notebook_index)
+		_notebook_index = -1
+	if _endless_mode:
+		var lvl := int(AppState.profile.get("endless_level", 1))
+		AppState.profile["endless_level"] = lvl + 1
+		AppState.profile["endless_best"] = maxi(int(AppState.profile.get("endless_best", 0)), lvl)
+		if lvl + 1 >= 5:
+			AppState.unlock_achievement("endless_5")
+		if lvl + 1 >= 15:
+			AppState.unlock_achievement("endless_15")
+		AppState.save()
 	var attempts := maxi(correct_cells + _mistakes, correct_cells)
 	var result := finish_session(correct_cells, attempts, _hints_used, true, "math_grid")
 	var xp := 0
@@ -451,6 +494,52 @@ func _complete() -> void:
 	back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	_stack.add_child(back_btn)
 	_refresh_board()
+
+
+func _on_show_me_how() -> void:
+	if _puzzle.is_empty():
+		return
+	_hints_used += 1
+	AudioManager.play_click()
+	var known: Dictionary = {}
+	for k in _puzzle.get("given", {}).keys():
+		known[k] = _puzzle["given"][k]
+	var solution: Dictionary = _puzzle.get("solution", {})
+	var steps: Array = []
+	var guard := 0
+	while known.size() < 9 and guard < 9:
+		guard += 1
+		var progressed := false
+		for eq in _puzzle.get("equations", []):
+			var missing_key := ""
+			var missing_count := 0
+			for slot in ["a", "b", "c"]:
+				if not known.has(eq[slot]):
+					missing_count += 1
+					missing_key = String(eq[slot])
+			if missing_count == 1 and solution.has(missing_key):
+				var val: Array = solution[missing_key]
+				known[missing_key] = val
+				var a_txt := MathExpression.to_display(known[eq["a"]]) if known.has(eq["a"]) else "?"
+				var b_txt := MathExpression.to_display(known[eq["b"]]) if known.has(eq["b"]) else "?"
+				var c_txt := MathExpression.to_display(known[eq["c"]]) if known.has(eq["c"]) else "?"
+				if eq["c"] == missing_key:
+					steps.append("%s %s %s = %s" % [a_txt, String(eq["op"]), b_txt, c_txt])
+				else:
+					steps.append("Undo %s: %s %s %s = %s" % [String(eq["op"]), a_txt, String(eq["op"]), b_txt, c_txt])
+				progressed = true
+				break
+		if not progressed:
+			break
+	if steps.is_empty():
+		_how_label.text = "Look for a row or column with two known numbers. The third number must make that equation true."
+	else:
+		var lines: Array = ["Show me how — step by step:"]
+		for i in range(steps.size()):
+			lines.append("%d. %s" % [i + 1, steps[i]])
+		_how_label.text = "\n".join(lines)
+	if is_instance_valid(_status):
+		_status.text = ("Zen mode — no timer · Hints: %d" % _hints_used) if _zen_mode else ("⏱ %d:%02d · Mistakes: %d · Hints: %d" % [_seconds / 60, _seconds % 60, _mistakes, _hints_used])
 
 
 func _on_hint() -> void:

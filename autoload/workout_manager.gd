@@ -6,6 +6,7 @@ extends Node
 
 const DEPARTMENTS := ["arithmetic", "memory", "logic", "critical", "focus", "spatial"]
 const EXERCISES_PER_WORKOUT := 4
+const LENGTH_COUNTS := {"quick": 2, "standard": 4, "extended": 7, "custom": 4, "untimed": 4}
 
 
 func ensure_today() -> Dictionary:
@@ -18,7 +19,7 @@ func ensure_today() -> Dictionary:
 	return workout
 
 
-func _generate(today: String) -> Dictionary:
+func _generate(today: String, length_key: String = "") -> Dictionary:
 	# Rank zones by need: weak accuracy and little practice score highest.
 	var scored: Array = []
 	for dept_id in DEPARTMENTS:
@@ -31,8 +32,22 @@ func _generate(today: String) -> Dictionary:
 
 	var queue: Array = []
 	var workouts_done := int(AppState.profile.get("workouts_completed", 0))
-	for i in range(mini(EXERCISES_PER_WORKOUT, scored.size())):
-		var dept_id := String(scored[i]["dept"])
+	var length := length_key
+	if length == "":
+		length = String(AppState.profile.get("workout_length", "standard"))
+	var want := int(LENGTH_COUNTS.get(length, EXERCISES_PER_WORKOUT))
+	if length == "custom":
+		want = clampi(int(AppState.profile.get("workout_custom_count", 4)), 1, 10)
+	# Spaced review: weak departments from the Mistake Notebook come first.
+	var review_depts: Array = _spaced_review_departments()
+	var ordered: Array = []
+	for rd in review_depts:
+		ordered.append(rd)
+	for s in scored:
+		if not ordered.has(String(s["dept"])):
+			ordered.append(String(s["dept"]))
+	for i in range(mini(want, ordered.size())):
+		var dept_id := String(ordered[i])
 		var games: Array = TrainScreen.GAMES.get(dept_id, [])
 		if games.is_empty():
 			continue
@@ -45,7 +60,7 @@ func _generate(today: String) -> Dictionary:
 			"department": dept_id,
 			"difficulty": clampi(AppState.adaptive_level(dept_id) - 1, 0, 6),
 		})
-	return {"date": today, "finished": false, "index": 0, "queue": queue, "results": []}
+	return {"date": today, "finished": false, "index": 0, "queue": queue, "results": [], "length": length}
 
 
 func current_index() -> int:
@@ -158,6 +173,26 @@ func start_again() -> Dictionary:
 	AppState.save()
 	AppState.profile_changed.emit()
 	return workout
+
+
+func _spaced_review_departments() -> Array:
+	# Departments with saved mistakes, oldest first, up to 2 slots.
+	var entries: Array = AppState.profile.get("mistake_notebook", [])
+	var seen: Array = []
+	for e in entries:
+		var d := String(e.get("department", ""))
+		if d != "" and not seen.has(d):
+			seen.append(d)
+	if seen.size() > 2:
+		seen.resize(2)
+	return seen
+
+
+func set_length(length_key: String, custom_count: int = 4) -> void:
+	if LENGTH_COUNTS.has(length_key):
+		AppState.profile["workout_length"] = length_key
+	AppState.profile["workout_custom_count"] = clampi(custom_count, 1, 10)
+	AppState.save()
 
 
 func summary_stats() -> Dictionary:

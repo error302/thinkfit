@@ -22,19 +22,56 @@ const RANKS := ["Rookie", "Explorer", "Thinker", "Strategist", "Scholar", "Maste
 const RANK_XP := [0, 100, 300, 700, 1500, 3000, 6000]
 
 const ACHIEVEMENTS := {
-	"first_puzzle": {"name": "First Steps", "desc": "Complete your first puzzle", "icon": "★"},
-	"number_ninja": {"name": "Number Ninja", "desc": "Solve 10 Math Grid puzzles", "icon": "⚡"},
-	"perfect_calc": {"name": "Perfect Calculation", "desc": "Finish a puzzle with no mistakes", "icon": "✓"},
-	"daily_dedication": {"name": "Daily Dedication", "desc": "Complete a daily workout", "icon": "📅"},
-	"personal_best": {"name": "Personal Best", "desc": "Beat a personal accuracy record", "icon": "🏆"},
-	"memory_master": {"name": "Memory Master", "desc": "Complete 10 Memory Grid rounds", "icon": "🧠"},
-	"logic_legend": {"name": "Logic Legend", "desc": "Complete 10 Logic puzzles", "icon": "⚙"},
-	"eagle_eye": {"name": "Eagle Eye", "desc": "Complete 10 Focus rounds", "icon": "👁"},
-	"master_detective": {"name": "Master Detective", "desc": "Solve 5 Detective Files cases", "icon": "🔎"},
-	"spatial_architect": {"name": "Spatial Architect", "desc": "Complete 10 Spatial rounds", "icon": "◆"},
-	"fifty_workouts": {"name": "Marathon Mind", "desc": "Complete 50 workouts", "icon": "🏃"},
-	"grandmaster_puzzle": {"name": "Grandmaster Puzzle", "desc": "Solve a Grandmaster Math Grid", "icon": "👑"},
+	"first_puzzle": {"name": "First Steps", "desc": "Complete your first puzzle", "icon": "STAR"},
+	"number_ninja": {"name": "Number Ninja", "desc": "Solve 10 Math Grid puzzles", "icon": "BOLT"},
+	"perfect_calc": {"name": "Perfect Calculation", "desc": "Finish a puzzle with no mistakes", "icon": "OK"},
+	"daily_dedication": {"name": "Daily Dedication", "desc": "Complete a daily workout", "icon": "CAL"},
+	"personal_best": {"name": "Personal Best", "desc": "Beat a personal accuracy record", "icon": "CUP"},
+	"memory_master": {"name": "Memory Master", "desc": "Complete 10 Memory rounds", "icon": "BRAIN"},
+	"logic_legend": {"name": "Logic Legend", "desc": "Complete 10 Logic puzzles", "icon": "GEAR"},
+	"eagle_eye": {"name": "Eagle Eye", "desc": "Complete 10 Focus rounds", "icon": "EYE"},
+	"master_detective": {"name": "Master Detective", "desc": "Solve 5 Detective Files cases", "icon": "CASE"},
+	"spatial_architect": {"name": "Spatial Architect", "desc": "Complete 10 Spatial rounds", "icon": "GEM"},
+	"fifty_workouts": {"name": "Marathon Mind", "desc": "Complete 50 workouts", "icon": "RUN"},
+	"grandmaster_puzzle": {"name": "Grandmaster Puzzle", "desc": "Solve a Grandmaster Math Grid", "icon": "CROWN"},
+	"explorer_100xp": {"name": "Getting Going", "desc": "Earn 100 XP", "icon": "STAR"},
+	"thinker_300xp": {"name": "Thinker Rising", "desc": "Earn 300 XP", "icon": "STAR"},
+	"strategist_700xp": {"name": "Strategist", "desc": "Earn 700 XP", "icon": "STAR"},
+	"scholar_1500xp": {"name": "Scholar", "desc": "Earn 1,500 XP", "icon": "STAR"},
+	"mastermind_3000xp": {"name": "Mastermind", "desc": "Earn 3,000 XP", "icon": "STAR"},
+	"hundred_puzzles": {"name": "Century Solver", "desc": "Complete 100 puzzles", "icon": "100"},
+	"five_hundred_puzzles": {"name": "Puzzle Veteran", "desc": "Complete 500 puzzles", "icon": "100"},
+	"perfectionist_5": {"name": "Flawless Five", "desc": "Finish 5 puzzles with no mistakes", "icon": "OK"},
+	"streak_3": {"name": "Three-Day Streak", "desc": "Play on 3 different days", "icon": "FIRE"},
+	"streak_7": {"name": "Week of Thinking", "desc": "Play on 7 different days", "icon": "FIRE"},
+	"streak_30": {"name": "Monthly Mind", "desc": "Play on 30 different days", "icon": "FIRE"},
+	"ten_workouts": {"name": "Routine Builder", "desc": "Complete 10 workouts", "icon": "CAL"},
+	"hundred_workouts": {"name": "Workout Legend", "desc": "Complete 100 workouts", "icon": "CAL"},
+	"all_departments": {"name": "All-Rounder", "desc": "Complete a puzzle in every department", "icon": "GLOBE"},
+	"dept_25_each": {"name": "Department Master", "desc": "Complete 25 puzzles in each department", "icon": "MEDAL"},
+	"sharp_80": {"name": "Sharp Shooter", "desc": "Reach 80% accuracy in a department", "icon": "TARGET"},
+	"sharp_90": {"name": "Eagle Accuracy", "desc": "Reach 90% accuracy in a department", "icon": "TARGET"},
+	"no_hints_10": {"name": "Independent Mind", "desc": "Complete 10 puzzles without a hint", "icon": "COMPASS"},
+	"speedy": {"name": "Quick Thinker", "desc": "Complete a puzzle in under 30 seconds", "icon": "CLOCK"},
+	"zen_player": {"name": "Calm Mind", "desc": "Finish a puzzle in Zen mode", "icon": "LEAF"},
+	"endless_5": {"name": "Endless Runner", "desc": "Clear 5 levels in Endless Challenge", "icon": "INF"},
+	"endless_15": {"name": "Endless Champion", "desc": "Clear 15 levels in Endless Challenge", "icon": "INF"},
+	"daily_puzzle_1": {"name": "Early Bird", "desc": "Solve a Daily Puzzle", "icon": "SUN"},
+	"daily_puzzle_7": {"name": "Daily Habit", "desc": "Solve 7 Daily Puzzles", "icon": "SUN"},
+	"mistake_fixer": {"name": "Mistakes into Lessons", "desc": "Correct a Mistake Notebook entry", "icon": "BOOK"},
+	"mistake_10": {"name": "Learned from Errors", "desc": "Correct 10 Mistake Notebook entries", "icon": "BOOK"},
+	"math_grid_50": {"name": "Grid Regular", "desc": "Solve 50 Math Grid puzzles", "icon": "GRID"},
+	"copilot_creator": {"name": "Code Maker", "desc": "Create a challenge code", "icon": "KEY"},
+	"friend_match": {"name": "Friendly Rival", "desc": "Solve a friend challenge code", "icon": "HANDS"},
+	"hard_solver": {"name": "Hard Mode Hero", "desc": "Complete a puzzle at Hard difficulty or above", "icon": "FIRE"},
+	"master_solver": {"name": "Master Solver", "desc": "Complete a puzzle at Master difficulty or above", "icon": "CROWN"},
+	"bronze_all": {"name": "Bronze Everywhere", "desc": "Reach Bronze mastery in every department", "icon": "BRONZE"},
+	"gold_one": {"name": "Going for Gold", "desc": "Reach Gold mastery in any department", "icon": "GOLD"},
 }
+
+const MASTERY_TIERS := ["None", "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Master"]
+const MASTERY_COMPLETED := [0, 5, 15, 30, 60, 100, 175]
+const MASTERY_ACCURACY := [0.0, 0.50, 0.60, 0.70, 0.78, 0.84, 0.90]
 
 var profile: Dictionary = {}
 var settings: Dictionary = {}
@@ -81,6 +118,17 @@ func _default_profile() -> Dictionary:
 			"spatial": _default_department(),
 		},
 		"active_puzzle": {},
+		"perfect_count": 0,
+		"days_played": {},
+		"no_hint_completed": 0,
+		"mistakes_corrected": 0,
+		"daily_puzzles_done": 0,
+		"endless_best": 0,
+		"challenges_created": 0,
+		"challenges_solved": 0,
+		"zen_completed": 0,
+		"mistake_notebook": [],
+		"math_grid_completed": 0,
 	}
 
 
@@ -188,6 +236,7 @@ func record_result(result: Dictionary) -> int:
 	var xp_gain := 0
 	if completed:
 		profile["puzzles_completed"] = int(profile.get("puzzles_completed", 0)) + 1
+		_track_completion_milestones(result, dept_id, correct, attempts, hints, accuracy)
 		xp_gain += 20
 		xp_gain += int(round(accuracy * 30.0))
 		xp_gain -= hints * 2
@@ -214,8 +263,12 @@ func record_result(result: Dictionary) -> int:
 func record_workout_completed() -> void:
 	profile["workouts_completed"] = int(profile.get("workouts_completed", 0)) + 1
 	_unlock("daily_dedication")
+	if int(profile["workouts_completed"]) >= 10:
+		_unlock("ten_workouts")
 	if int(profile["workouts_completed"]) >= 50:
 		_unlock("fifty_workouts")
+	if int(profile["workouts_completed"]) >= 100:
+		_unlock("hundred_workouts")
 	_save()
 	profile_changed.emit()
 
@@ -243,6 +296,137 @@ func _check_completion_achievements(dept_id: String) -> void:
 		"spatial":
 			if completed >= 10:
 				_unlock("spatial_architect")
+	_check_milestone_achievements()
+
+
+func _track_completion_milestones(result: Dictionary, dept_id: String, correct: int, attempts: int, hints: int, accuracy: float) -> void:
+	var today := Time.get_date_string_from_system()
+	var days: Dictionary = profile.get("days_played", {})
+	days[today] = true
+	profile["days_played"] = days
+	if String(result.get("game_id", "")) == "math_grid":
+		profile["math_grid_completed"] = int(profile.get("math_grid_completed", 0)) + 1
+		if int(profile["math_grid_completed"]) >= 50:
+			_unlock("math_grid_50")
+	if attempts > 0 and correct == attempts:
+		profile["perfect_count"] = int(profile.get("perfect_count", 0)) + 1
+		if int(profile["perfect_count"]) >= 5:
+			_unlock("perfectionist_5")
+	if hints == 0:
+		profile["no_hint_completed"] = int(profile.get("no_hint_completed", 0)) + 1
+		if int(profile["no_hint_completed"]) >= 10:
+			_unlock("no_hints_10")
+	if float(result.get("duration_sec", 999.0)) < 30.0 and attempts >= 3:
+		_unlock("speedy")
+	if bool(result.get("zen_mode", false)):
+		profile["zen_completed"] = int(profile.get("zen_completed", 0)) + 1
+		_unlock("zen_player")
+	if bool(result.get("daily_puzzle", false)):
+		profile["daily_puzzles_done"] = int(profile.get("daily_puzzles_done", 0)) + 1
+		_unlock("daily_puzzle_1")
+		if int(profile["daily_puzzles_done"]) >= 7:
+			_unlock("daily_puzzle_7")
+	var diff := int(result.get("difficulty", 0))
+	if diff >= 3:
+		_unlock("hard_solver")
+	if diff >= 5:
+		_unlock("master_solver")
+	if accuracy >= 0.90:
+		_unlock("sharp_90")
+	elif accuracy >= 0.80:
+		_unlock("sharp_80")
+
+
+func _check_milestone_achievements() -> void:
+	var xp := get_xp()
+	if xp >= 100:
+		_unlock("explorer_100xp")
+	if xp >= 300:
+		_unlock("thinker_300xp")
+	if xp >= 700:
+		_unlock("strategist_700xp")
+	if xp >= 1500:
+		_unlock("scholar_1500xp")
+	if xp >= 3000:
+		_unlock("mastermind_3000xp")
+	var puzzles := int(profile.get("puzzles_completed", 0))
+	if puzzles >= 100:
+		_unlock("hundred_puzzles")
+	if puzzles >= 500:
+		_unlock("five_hundred_puzzles")
+	var days: Dictionary = profile.get("days_played", {})
+	if days.size() >= 3:
+		_unlock("streak_3")
+	if days.size() >= 7:
+		_unlock("streak_7")
+	if days.size() >= 30:
+		_unlock("streak_30")
+	var all_played := true
+	var all_25 := true
+	for dept_id in ["arithmetic", "memory", "logic", "critical", "focus", "spatial"]:
+		var c := int(get_department(dept_id).get("completed", 0))
+		if c < 1:
+			all_played = false
+		if c < 25:
+			all_25 = false
+	if all_played:
+		_unlock("all_departments")
+	if all_25:
+		_unlock("dept_25_each")
+	var all_bronze := true
+	var any_gold := false
+	for dept_id in ["arithmetic", "memory", "logic", "critical", "focus", "spatial"]:
+		if mastery_tier(dept_id) < 1:
+			all_bronze = false
+		if mastery_tier(dept_id) >= 3:
+			any_gold = true
+	if all_bronze:
+		_unlock("bronze_all")
+	if any_gold:
+		_unlock("gold_one")
+
+
+func mastery_tier(dept_id: String) -> int:
+	var dept := get_department(dept_id)
+	var completed := int(dept.get("completed", 0))
+	var acc := department_accuracy(dept_id)
+	var tier := 0
+	for i in range(1, MASTERY_TIERS.size()):
+		if completed >= int(MASTERY_COMPLETED[i]) and acc >= float(MASTERY_ACCURACY[i]):
+			tier = i
+	return tier
+
+
+func mastery_name(dept_id: String) -> String:
+	return MASTERY_TIERS[mastery_tier(dept_id)]
+
+
+func add_mistake(entry: Dictionary) -> void:
+	var book: Array = profile.get("mistake_notebook", [])
+	entry["added_date"] = Time.get_date_string_from_system()
+	book.append(entry)
+	while book.size() > 200:
+		book.pop_front()
+	profile["mistake_notebook"] = book
+	_save()
+
+
+func mistake_entries() -> Array:
+	return profile.get("mistake_notebook", [])
+
+
+func remove_mistake(index: int) -> void:
+	var book: Array = profile.get("mistake_notebook", [])
+	if index < 0 or index >= book.size():
+		return
+	book.remove_at(index)
+	profile["mistake_notebook"] = book
+	profile["mistakes_corrected"] = int(profile.get("mistakes_corrected", 0)) + 1
+	_unlock("mistake_fixer")
+	if int(profile["mistakes_corrected"]) >= 10:
+		_unlock("mistake_10")
+	_save()
+	profile_changed.emit()
 
 
 func unlock_achievement(achievement_id: String) -> void:

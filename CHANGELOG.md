@@ -11,3 +11,12 @@
 - Daily workout queue (`autoload/workout_manager.gd`, `scenes/workout/workout_preview_screen.gd`, `scenes/workout/workout_summary_screen.gd`): 4-exercise mixed offline queue from weakest/least-played departments at adaptive difficulty, saved in `profile["daily_workout"]`; Home card shows progress/done; games gain `Skip →` / `Next exercise →` / `End workout` in workout mode; exactly-once results and once-only `record_workout_completed()`; completion summary screen. Verified headlessly: queue of 4 distinct departments, result recorded once, replay rejected, skips advance, workout counted once, preview/summary build clean.
 - Review cleanup of the workout change: dropped the redundant `recorded` map/`can_accept()`/`get_workout()` wrappers and stored `xp_total`/`status` mirrors (index-as-guard, XP derived from results, existing `profile_changed` signal reused), extracted shared `WorkoutScreenBase` layout for preview/summary, replaced the long selection loop with a scored `sort_custom`, and removed the ignored `start_workout(difficulty)` argument. Verified headlessly: clean import, workout-flow test passes, main scene launches.
 - Known gaps: no Android export yet; workout length choices (Quick/Standard/Extended/Custom/Untimed) and spaced-review selection not yet offered; 12 of the spec's 40+ achievements; English only; text-scale/high-contrast settings only partially applied. See `DEVELOPMENT_STATUS.md`.
+
+## Features milestone (2026-12-13)
+
+- 45 achievements + per-department mastery tiers.
+- Workout lengths (Quick/Standard/Extended/Custom/Untimed) + spaced review.
+- Daily Puzzle, Endless Challenge, Zen Mode.
+- Mistake Notebook, Math Grid "Show me how", friend challenge codes, printable packs, week card.
+- Bundled Inter font (OFL), Kiswahili starter pack, monetization test double.
+- Android Debug preset; first export attempt recorded in TESTING.md (templates/Java missing).

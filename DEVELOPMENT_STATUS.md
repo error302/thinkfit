@@ -1,6 +1,6 @@
 # Think Fit — Development Status
 
-Last updated: 2026-12-13 milestone.
+Last updated: 2026-12-13 (features + modes milestone).
 
 ## Working and verified
 
@@ -18,9 +18,9 @@ Last updated: 2026-12-13 milestone.
 
 ## Not implemented yet (honest gaps vs the master specification)
 
-- Android export (no preset, no APK/AAB built), Play Store assets.
+- Android export preset exists; no APK/AAB built yet (templates/Java path missing on this PC). Play Store assets still needed.
 - True daily-workout queue — now implemented (see above); remaining spec extras: Quick/Standard/Extended/Custom/Untimed length choices, spaced-review injection and goal/lesson-aware selection are not yet offered.
-- 40+ achievements (12 defined), mastery-tier ranks per department (only overall ranks + levels exist).
+- Achievements/mastery now defined (45 + tiers); on-device verification still pending.
 - Kiswahili/other localization; dark theme; app-wide effect of text-scale and high-contrast settings.
 - Ads/IAP/monetization adapters (none present — see `MONETIZATION.md`).
 - Performance measurements, content authoring tools.
@@ -31,3 +31,18 @@ Last updated: 2026-12-13 milestone.
 1. On-device playtest of Math Grid and one game per department; fix touch/layout issues.
 2. Daily-workout queue is implemented; next: on-device playtest of the full workout flow (preview → 4 games → summary).
 3. Add the Android export preset and build a debug APK.
+
+## Added in the features milestone (verified headlessly)
+
+- Achievements: 12 → 45. Per-department mastery tiers (None/Bronze/Silver/Gold/Platinum/Diamond/Master) from completed count + accuracy, shown on Progress.
+- Workout lengths: Quick (2), Standard (4), Extended (7), Custom (1–10), Untimed (4, relaxed label). Spaced review puts Mistake Notebook departments first in the queue.
+- Modes: Daily Puzzle (date-seeded Math Grid), Endless Challenge (difficulty climbs each level), Zen Mode (no timer). Entry points on Home and Train.
+- Mistake Notebook: failed Math Grid sessions save an entry; one tap replays the same seed; finishing removes it.
+- Math Grid "Show me how": step-by-step undo reasoning from the solver solution.
+- Friend challenge codes: `TF1-GAME-DIFF-SEED-CHECKSUM`, offline round-trip verified.
+- Printable packs: generates a 6-puzzle Math Grid text pack in `user://thinkfit_puzzle_pack.txt`.
+- Shareable week card: renders a PNG progress image to `user://thinkfit_week_card.png` from Progress.
+- Font: Inter (OFL) bundled at `assets/fonts/Inter.ttf`, set as default font.
+- Kiswahili: first language pack (`core/tr.gd`) + English/Kiswahili chooser in Profile. Full screen translation is still reviewed work.
+- Monetization test double: `autoload/monetization_manager.gd` (fake purchase/ads, no SDK, no network).
+- Android preset: `export_presets.cfg` (Android Debug, `com.error302studios.thinkfit`). Export on this PC failed: missing 4.7.2 templates + Java SDK path. No APK, no device.

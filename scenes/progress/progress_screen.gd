@@ -4,6 +4,7 @@ extends Control
 signal open_game(game_id: String, dept_id: String, difficulty: int)
 signal open_department(dept_id: String)
 signal start_workout
+signal open_modes
 
 
 func show_screen() -> void:
@@ -57,6 +58,7 @@ func show_screen() -> void:
 		head.add_child(ThemeManager.make_label(ThemeManager.DEPARTMENT_NAMES.get(dept_id, dept_id), 16, ThemeManager.ink(), true))
 		box.add_child(head)
 		box.add_child(ThemeManager.make_label("Completed %d · Accuracy %d%% · Level %d · Hints %d" % [int(dept.get("completed", 0)), int(round(acc * 100.0)), int(dept.get("level", 1)), int(dept.get("hints", 0))], 14, ThemeManager.ink_soft()))
+		box.add_child(ThemeManager.make_label("Mastery: %s" % AppState.mastery_name(dept_id), 14, ThemeManager.ink()))
 		var bar := ProgressBar.new()
 		bar.min_value = 0.0
 		bar.max_value = 1.0
@@ -66,6 +68,17 @@ func show_screen() -> void:
 		box.add_child(bar)
 		stack.add_child(panel)
 
+	var share_btn := ThemeManager.make_button("Make my week card", ThemeManager.BRAND_BLUE)
+	share_btn.pressed.connect(func() -> void:
+		var img := ShareCard.render_week_card()
+		var path := "user://thinkfit_week_card.png"
+		var err := img.save_png(path)
+		if err == OK:
+			AudioManager.play_correct()
+		else:
+			AudioManager.play_wrong()
+	)
+	stack.add_child(share_btn)
 	stack.add_child(ThemeManager.make_label("Achievements · %d/%d" % [AppState.unlocked_count(), AppState.ACHIEVEMENTS.size()], 20, ThemeManager.ink(), true))
 	var owned: Dictionary = AppState.profile.get("achievements", {})
 	for aid in AppState.ACHIEVEMENTS.keys():

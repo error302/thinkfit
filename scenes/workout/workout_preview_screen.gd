@@ -7,6 +7,36 @@ signal begin_workout
 func build_content(stack: VBoxContainer) -> void:
 	stack.add_child(ThemeManager.make_label("Today's workout", 28, ThemeManager.ink(), true))
 	stack.add_child(ThemeManager.make_label("A short mixed session made for you. Works fully offline.", 15, ThemeManager.ink_soft()))
+	stack.add_child(ThemeManager.make_label("Workout length", 17, ThemeManager.ink(), true))
+	var len_row := HBoxContainer.new()
+	len_row.add_theme_constant_override("separation", 6)
+	var current_len := String(AppState.profile.get("workout_length", "standard"))
+	for lk in ["quick", "standard", "extended", "untimed"]:
+		var key: String = String(lk)
+		var b := ThemeManager.make_button(lk.capitalize(), ThemeManager.BRAND_BLUE if current_len == key else Color("#E8EBF7"), Color.WHITE if current_len == key else ThemeManager.ink())
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void:
+			WorkoutManager.set_length(key, 4)
+			AudioManager.play_click()
+			show_screen()
+		)
+		len_row.add_child(b)
+	stack.add_child(len_row)
+	var custom_row := HBoxContainer.new()
+	custom_row.add_theme_constant_override("separation", 6)
+	var custom_btn := ThemeManager.make_button("Custom: %d exercises" % int(AppState.profile.get("workout_custom_count", 4)), ThemeManager.BRAND_BLUE if current_len == "custom" else Color("#E8EBF7"), Color.WHITE if current_len == "custom" else ThemeManager.ink())
+	custom_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	custom_btn.pressed.connect(func() -> void:
+		var n := clampi(int(AppState.profile.get("workout_custom_count", 4)) + 1, 1, 10)
+		if n > 10:
+			n = 1
+		WorkoutManager.set_length("custom", n)
+		AudioManager.play_click()
+		show_screen()
+	)
+	custom_row.add_child(custom_btn)
+	stack.add_child(custom_row)
+	stack.add_child(ThemeManager.make_label("Tap Custom again to change the count (1–10). Takes effect on the next workout.", 13, ThemeManager.ink_soft()))
 
 	var workout := WorkoutManager.ensure_today()
 	var queue: Array = workout.get("queue", [])
