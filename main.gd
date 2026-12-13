@@ -297,6 +297,8 @@ func _workout_skip_current(screen: GameScreenBase) -> void:
 	# Guarded in GameScreenBase after a finish, but a second press (or a
 	# skip racing a finish) must never consume the next exercise. The
 	# queue only skips when the screen still matches the queued game.
+	# A replay of the queued exercise keeps that game id, so Skip from a
+	# replay skips the queued exercise itself.
 	if WorkoutManager.skip_current_for(screen.workout_game_id):
 		_run_workout_item()
 

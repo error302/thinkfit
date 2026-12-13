@@ -31,3 +31,4 @@
 
 - Kept headless test `tests/test_workout_main_path.tscn`: drives a workout through the real main scene (splash → preview → game → finish/skip/replay), not `WorkoutManager` alone. Result `TEST_WORKOUT_BAD=0`; see TESTING.md.
 - Bug fix found by the test: `GameScreenBase.start_game` cleared the workout identity main had just set, so a workout finish routed as free training and the queue never advanced (XP still granted, workout never completable through the real flow). `start_game` now keeps the identity; in-game New/Reset buttons use `_restart_keep_workout`.
+- Replay Skip coverage in the same test: the real again button starts a replay of the still-queued exercise and the rebuilt header Skip button skips it through main's routing (one `skipped` queue entry, no XP). The test now drives real buttons only (no direct signal/manager calls, no private-flag pokes); a temporary cleared-id regression makes it fail, as recorded in TESTING.md.
