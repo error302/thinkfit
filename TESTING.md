@@ -24,7 +24,7 @@ Godot executable used: `Godot_v4.7.2-stable_win64_console.exe` (v4.7.2).
 
 ## Not yet done
 
-- On-device Android testing — Java SDK path and debug keystore are set (item 10); export still needs the Godot 4.7.2 templates installed, then a phone/emulator (none attached).
+- On-device Android testing — checklist ready in `PHONE_PLAYTEST.md` (24 games, workout flow, text size/high contrast, small-screen layout). Not started: no APK yet (4.7.2 templates still missing, item 10) and `adb devices` shows no device.
 - Touch/drag interaction testing, screen-size matrix, accessibility configuration testing.
 - Save-corruption and migration tests beyond code review.
 - Performance measurements (FPS, memory, startup time).
