@@ -108,7 +108,7 @@ func _rebuild_target() -> void:
 						color = Color(String(piece["color"]))
 				btn.text = "✓"
 				btn.add_theme_stylebox_override("normal", _cell_style(color))
-				btn.add_theme_color_override("font_color", Color.WHITE)
+				btn.add_theme_color_override("font_color", ThemeManager.text_on_fill(ThemeManager.fill_for_white_text(color)))
 			else:
 				btn.text = "·"
 				btn.add_theme_stylebox_override("normal", _cell_style(Color("#E8F4F8")))
@@ -121,7 +121,7 @@ func _rebuild_target() -> void:
 
 func _cell_style(bg: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = bg
+	style.bg_color = ThemeManager.fill_for_white_text(bg) if ThemeManager.high_contrast() else bg
 	style.corner_radius_top_left = 10
 	style.corner_radius_top_right = 10
 	style.corner_radius_bottom_left = 10

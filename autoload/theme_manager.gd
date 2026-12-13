@@ -69,22 +69,33 @@ func line_color() -> Color:
 
 
 func _contrast_color(color: Color) -> Color:
+	# Alpha whites (0.75/0.9 on dark cards) stay: they composite to pale
+	# text on a dark fill and read fine. The loop below only darkens
+	# opaque coloured text on light cards.
 	# In high contrast, coloured text is darkened until it reads clearly
 	# on a light card. White text (on coloured fills) stays white.
 	if not high_contrast():
 		return color
 	if color.is_equal_approx(Color.WHITE):
 		return color
+	if color.r > 0.98 and color.g > 0.98 and color.b > 0.98:
+		return color
 	var out := color
 	var guard := 0
-	while _lum(out) > 0.42 and guard < 8:
+	while _lum(out) > 0.20 and guard < 12:
 		out = out.darkened(0.25)
 		guard += 1
 	return out
 
 
+func _lin(v: float) -> float:
+	if v <= 0.04045:
+		return v / 12.92
+	return pow((v + 0.055) / 1.055, 2.4)
+
+
 func _lum(c: Color) -> float:
-	return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+	return 0.2126 * _lin(c.r) + 0.7152 * _lin(c.g) + 0.0722 * _lin(c.b)
 
 
 func text_color(color: Color) -> Color:
@@ -94,6 +105,35 @@ func text_color(color: Color) -> Color:
 
 func dept_color(dept_id: String) -> Color:
 	return DEPARTMENT_COLORS.get(dept_id, BRAND_BLUE)
+
+
+func chip_style(bg: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = _darken_for_white_text(bg) if high_contrast() else bg
+	style.corner_radius_top_left = 999
+	style.corner_radius_top_right = 999
+	style.corner_radius_bottom_left = 999
+	style.corner_radius_bottom_right = 999
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 5
+	style.content_margin_bottom = 6
+	return style
+
+
+func text_on_fill(fill: Color) -> Color:
+	# Pick readable text for a hand-built game fill. In high contrast a
+	# dark fill keeps white text; a pale fill takes dark text.
+	if not high_contrast():
+		return Color.WHITE
+	if _lum(fill) > 0.24:
+		return ink()
+	return Color.WHITE
+
+
+func fill_for_white_text(bg: Color) -> Color:
+	# Public fill fixer for games that paint their own cells/buttons.
+	return _darken_for_white_text(bg) if high_contrast() else bg
 
 
 func make_label(text: String, size: int = 16, color: Color = INK, bold: bool = false) -> Label:
@@ -134,11 +174,14 @@ func card_style(radius: int = 20, bg: Color = CARD_WHITE, border: Color = LINE) 
 func _darken_for_white_text(bg: Color) -> Color:
 	# Darken a coloured fill until white text reads well on it. Light
 	# grey/blue fills (used with dark text) are left alone.
-	if _lum(bg) > 0.55:
+	# Target uses linear luminance: white on lum 0.30 reads only ~2.9:1
+	# in WCAG terms, so darken further to the chip/button safe zone.
+	var spread := maxf(maxf(bg.r, bg.g), bg.b) - minf(minf(bg.r, bg.g), bg.b)
+	if _lum(bg) > 0.55 and spread < 0.10:
 		return bg
 	var fill := bg
 	var guard := 0
-	while _lum(fill) > 0.30 and guard < 6:
+	while _lum(fill) > 0.20 and guard < 12:
 		fill = fill.darkened(0.18)
 		guard += 1
 	return fill
@@ -162,9 +205,13 @@ func make_button(text: String, bg: Color = BRAND_BLUE, fg: Color = Color.WHITE, 
 	var button := Button.new()
 	button.text = text
 	button.add_theme_font_size_override("font_size", scaled(font_size))
-	button.add_theme_color_override("font_color", fg)
-	button.add_theme_color_override("font_hover_color", fg)
-	button.add_theme_color_override("font_pressed_color", fg)
+	var fg_safe := fg
+	if high_contrast() and not _lum(bg) > 0.55:
+		fg_safe = _contrast_color(fg)
+	button.add_theme_color_override("font_color", fg_safe)
+	button.add_theme_color_override("font_hover_color", fg_safe)
+	button.add_theme_color_override("font_pressed_color", fg_safe)
+	button.add_theme_color_override("font_disabled_color", fg_safe)
 	button.add_theme_stylebox_override("normal", button_style(bg))
 	button.add_theme_stylebox_override("hover", button_style(bg.lightened(0.08)))
 	button.add_theme_stylebox_override("pressed", button_style(bg.darkened(0.10)))
@@ -180,15 +227,5 @@ func make_chip(text: String, bg: Color) -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", scaled(13))
 	label.add_theme_color_override("font_color", Color.WHITE)
-	var style := StyleBoxFlat.new()
-	style.bg_color = bg
-	style.corner_radius_top_left = 999
-	style.corner_radius_top_right = 999
-	style.corner_radius_bottom_left = 999
-	style.corner_radius_bottom_right = 999
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 5
-	style.content_margin_bottom = 6
-	label.add_theme_stylebox_override("normal", style)
+	label.add_theme_stylebox_override("normal", chip_style(bg))
 	return label

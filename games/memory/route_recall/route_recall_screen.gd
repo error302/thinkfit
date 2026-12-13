@@ -93,6 +93,7 @@ func _make_path() -> void:
 
 func _cell_style_for(index: int, mode: String) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
+	var fill := Color("#EFEAFB")
 	style.corner_radius_top_left = 12
 	style.corner_radius_top_right = 12
 	style.corner_radius_bottom_left = 12
@@ -100,17 +101,21 @@ func _cell_style_for(index: int, mode: String) -> StyleBoxFlat:
 	style.set_border_width_all(2)
 	match mode:
 		"path":
-			style.bg_color = ThemeManager.dept_color("memory")
+			style.bg_color = ThemeManager.fill_for_white_text(ThemeManager.dept_color("memory"))
+			fill = style.bg_color
 			style.border_color = ThemeManager.dept_color("memory").darkened(0.15)
 		"drawn":
-			style.bg_color = Color("#C9B8F2")
+			style.bg_color = ThemeManager.fill_for_white_text(Color("#C9B8F2")) if ThemeManager.high_contrast() else Color("#C9B8F2")
+			fill = style.bg_color
 			style.border_color = ThemeManager.dept_color("memory")
 		"wrong":
 			style.bg_color = Color("#FDE3E6")
 			style.border_color = ThemeManager.dept_color("focus")
 		_:
 			style.bg_color = Color("#EFEAFB")
-			style.border_color = Color("#D5CFF2")
+			style.border_color = ThemeManager.line_color() if ThemeManager.high_contrast() else Color("#D5CFF2")
+			fill = style.bg_color
+	style.set_meta("fill", fill)
 	return style
 
 
@@ -121,7 +126,9 @@ func _paint_path(show_route: bool) -> void:
 		var mode := "path" if (show_route and on_path) else "empty"
 		btn.add_theme_stylebox_override("normal", _cell_style_for(idx, mode))
 		btn.add_theme_stylebox_override("disabled", _cell_style_for(idx, mode))
-		btn.add_theme_color_override("font_color", Color.WHITE)
+		var cell_fg := ThemeManager.text_on_fill((_cell_style_for(idx, mode)).get_meta("fill"))
+		btn.add_theme_color_override("font_color", cell_fg)
+		btn.add_theme_color_override("font_disabled_color", cell_fg)
 		if on_path and show_route:
 			var order := _path.find(int(idx)) + 1
 			btn.text = str(order)
@@ -137,7 +144,9 @@ func _repaint_drawn() -> void:
 		var btn: Button = _cell_buttons[idx]
 		btn.add_theme_stylebox_override("normal", _cell_style_for(idx, "drawn"))
 		btn.text = str(i + 1)
-		btn.add_theme_color_override("font_color", Color.WHITE)
+		var drawn_fg := ThemeManager.text_on_fill(ThemeManager.fill_for_white_text(Color("#C9B8F2")) if ThemeManager.high_contrast() else Color("#C9B8F2"))
+		btn.add_theme_color_override("font_color", drawn_fg)
+		btn.add_theme_color_override("font_disabled_color", drawn_fg)
 
 
 func _on_cell(index: int) -> void:

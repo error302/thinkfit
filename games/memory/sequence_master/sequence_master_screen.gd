@@ -61,7 +61,7 @@ func build_ui() -> void:
 func _style_pad(btn: Button, index: int, lit: bool) -> void:
 	var base_color := Color(PAD_DEFS[index]["color"])
 	var style := StyleBoxFlat.new()
-	style.bg_color = base_color.lightened(0.45) if not lit else base_color
+	style.bg_color = (base_color.lightened(0.45) if not lit else ThemeManager.fill_for_white_text(base_color))
 	style.corner_radius_top_left = 20
 	style.corner_radius_top_right = 20
 	style.corner_radius_bottom_left = 20

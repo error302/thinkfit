@@ -90,7 +90,7 @@ func _paint_cell(index: int, highlight: bool) -> void:
 	var btn: Button = _cells[index]
 	btn.text = "◆" if highlight else ""
 	var style := StyleBoxFlat.new()
-	style.bg_color = ThemeManager.dept_color("memory") if highlight else Color("#E9E4F8")
+	style.bg_color = ThemeManager.fill_for_white_text(ThemeManager.dept_color("memory")) if highlight else Color("#E9E4F8")
 	style.corner_radius_top_left = 14
 	style.corner_radius_top_right = 14
 	style.corner_radius_bottom_left = 14
@@ -100,7 +100,9 @@ func _paint_cell(index: int, highlight: bool) -> void:
 	btn.add_theme_stylebox_override("normal", style)
 	btn.add_theme_stylebox_override("hover", style)
 	btn.add_theme_stylebox_override("disabled", style)
-	btn.add_theme_color_override("font_color", Color.WHITE)
+	var cell_fg: Color = Color.WHITE if highlight else ThemeManager.ink()
+	btn.add_theme_color_override("font_color", cell_fg)
+	btn.add_theme_color_override("font_disabled_color", cell_fg)
 
 
 func _set_cells_disabled(disabled: bool) -> void:

@@ -156,13 +156,13 @@ func _repaint() -> void:
 			glyph = "◆"
 			fg = ThemeManager.dept_color("spatial")
 		elif _path.has(i):
-			style.bg_color = ThemeManager.dept_color("spatial")
+			style.bg_color = ThemeManager.fill_for_white_text(ThemeManager.dept_color("spatial"))
 			style.border_color = ThemeManager.dept_color("spatial").darkened(0.15)
 			glyph = str(_path.find(i))
 			fg = Color.WHITE
 		else:
 			style.bg_color = Color("#E8F4F8")
-			style.border_color = Color("#BFE0EC")
+			style.border_color = ThemeManager.line_color() if ThemeManager.high_contrast() else Color("#BFE0EC")
 		btn.add_theme_stylebox_override("normal", style)
 		btn.add_theme_stylebox_override("hover", style)
 		btn.add_theme_stylebox_override("pressed", style)

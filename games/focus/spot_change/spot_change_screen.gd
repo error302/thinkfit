@@ -62,6 +62,9 @@ func _make_grid(items: Array, interactive: bool, changed_index: int) -> GridCont
 		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(96, 84))
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(34))
+		btn.add_theme_color_override("font_color", ThemeManager.ink())
+		btn.add_theme_color_override("font_disabled_color", ThemeManager.ink())
+		btn.add_theme_color_override("font_hover_color", ThemeManager.ink())
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.disabled = not interactive
 		if interactive:

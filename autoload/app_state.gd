@@ -76,7 +76,7 @@ const MASTERY_ACCURACY := [0.0, 0.50, 0.60, 0.70, 0.78, 0.84, 0.90]
 var profile: Dictionary = {}
 var settings: Dictionary = {}
 var session_hook: Callable = Callable()
-var _display_sent := {"text_scale": 1.0, "high_contrast": false}
+var _display_sent := {"text_scale": 1.0, "high_contrast": false, "language": "en"}
 
 
 func _ready() -> void:
@@ -144,14 +144,14 @@ func save() -> void:
 	_save()
 	# Tell screens to rebuild only when a display setting changed.
 	# Other saves (name, workout) must not rebuild the screen.
-	var now := {"text_scale": float(settings.get("text_scale", 1.0)), "high_contrast": bool(settings.get("high_contrast", false))}
+	var now := {"text_scale": float(settings.get("text_scale", 1.0)), "high_contrast": bool(settings.get("high_contrast", false)), "language": String(settings.get("language", "en"))}
 	if not now == _display_sent:
 		_display_sent = now
 		settings_changed.emit()
 
 
 func _sync_display_sent() -> void:
-	_display_sent = {"text_scale": float(settings.get("text_scale", 1.0)), "high_contrast": bool(settings.get("high_contrast", false))}
+	_display_sent = {"text_scale": float(settings.get("text_scale", 1.0)), "high_contrast": bool(settings.get("high_contrast", false)), "language": String(settings.get("language", "en"))}
 
 
 func reset_all_data() -> void:

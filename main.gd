@@ -107,9 +107,10 @@ func _update_nav_highlight() -> void:
 	for tid in _nav_buttons.keys():
 		var btn: Button = _nav_buttons[tid]
 		var active: bool = tid == _current_tab
-		btn.add_theme_color_override("font_color", ThemeManager.BRAND_BLUE if active else ThemeManager.ink_soft())
-		btn.add_theme_color_override("font_hover_color", ThemeManager.BRAND_BLUE if active else ThemeManager.ink_soft())
-		btn.add_theme_color_override("font_pressed_color", ThemeManager.BRAND_BLUE)
+		var active_col := ThemeManager.text_color(ThemeManager.BRAND_BLUE)
+		btn.add_theme_color_override("font_color", active_col if active else ThemeManager.ink_soft())
+		btn.add_theme_color_override("font_hover_color", active_col if active else ThemeManager.ink_soft())
+		btn.add_theme_color_override("font_pressed_color", active_col)
 
 
 func _show_tab(tab_id: String) -> void:
@@ -336,6 +337,7 @@ func _refresh_nav() -> void:
 	for tid in _nav_buttons.keys():
 		var btn: Button = _nav_buttons[tid]
 		btn.add_theme_font_size_override("font_size", ThemeManager.scaled(12))
+		btn.custom_minimum_size = ThemeManager.scaled_size(Vector2(64, 56))
 	_update_nav_highlight()
 
 

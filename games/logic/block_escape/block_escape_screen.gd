@@ -177,7 +177,7 @@ func _redraw() -> void:
 	var cell := minf(size.x / 6.0, size.y / 5.0)
 	var origin := Vector2((size.x - cell * 6.0) / 2.0, (size.y - cell * 5.0) / 2.0)
 	# Exit marker
-	var exit_label := ThemeManager.make_label("EXIT →", 16, ThemeManager.dept_color("logic"), true)
+	var exit_label := ThemeManager.make_label("EXIT →", 16, ThemeManager.text_color(ThemeManager.dept_color("logic")), true)
 	exit_label.position = origin + Vector2(cell * 6.0 + 4, cell * 2.0 + cell * 0.25)
 	_board.add_child(exit_label)
 	for i in range(_blocks.size()):
@@ -191,7 +191,7 @@ func _redraw() -> void:
 		btn.focus_mode = Control.FOCUS_NONE
 		var color := Color("#F2604C") if is_target else Color("#F5A447") if bool(block.get("vertical", false)) else Color("#FFCF87")
 		var style := StyleBoxFlat.new()
-		style.bg_color = color.lightened(0.12) if i == _selected else color
+		style.bg_color = ThemeManager.fill_for_white_text(color.lightened(0.12) if i == _selected else color)
 		style.corner_radius_top_left = 10
 		style.corner_radius_top_right = 10
 		style.corner_radius_bottom_left = 10
@@ -201,7 +201,7 @@ func _redraw() -> void:
 		btn.add_theme_stylebox_override("normal", style)
 		btn.add_theme_stylebox_override("hover", style)
 		btn.add_theme_stylebox_override("pressed", style)
-		btn.add_theme_color_override("font_color", ThemeManager.text_color(Color.WHITE))
+		btn.add_theme_color_override("font_color", ThemeManager.text_on_fill(style.bg_color))
 		var idx := i
 		btn.pressed.connect(func() -> void:
 			_selected = idx

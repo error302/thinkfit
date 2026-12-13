@@ -146,7 +146,7 @@ func _department_card(dept_id: String) -> Button:
 	style.corner_radius_top_right = 20
 	style.corner_radius_bottom_left = 20
 	style.corner_radius_bottom_right = 20
-	style.border_color = color.lightened(0.55)
+	style.border_color = ThemeManager.line_color() if ThemeManager.high_contrast() else color.lightened(0.55)
 	style.set_border_width_all(1)
 	button.add_theme_stylebox_override("normal", style)
 	var hover := style.duplicate() as StyleBoxFlat
