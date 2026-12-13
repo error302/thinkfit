@@ -59,6 +59,11 @@ func show_screen() -> void:
 		box.add_child(head)
 		box.add_child(ThemeManager.make_label("Completed %d · Accuracy %d%% · Level %d · Hints %d" % [int(dept.get("completed", 0)), int(round(acc * 100.0)), int(dept.get("level", 1)), int(dept.get("hints", 0))], 14, ThemeManager.ink_soft()))
 		box.add_child(ThemeManager.make_label("Mastery: %s" % AppState.mastery_name(dept_id), 14, ThemeManager.ink()))
+		var next_up := AppState.mastery_next(dept_id)
+		if next_up.is_empty():
+			box.add_child(ThemeManager.make_label("Next mastery tier: Master reached", 13, ThemeManager.ink_soft()))
+		else:
+			box.add_child(ThemeManager.make_label("Next: %s · %d done · %d%% accuracy" % [String(next_up.get("name", "")), int(next_up.get("completed", 0)), int(round(float(next_up.get("accuracy", 0.0)) * 100.0))], 13, ThemeManager.ink_soft()))
 		var bar := ProgressBar.new()
 		bar.min_value = 0.0
 		bar.max_value = 1.0

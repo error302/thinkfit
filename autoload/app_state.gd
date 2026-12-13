@@ -67,6 +67,11 @@ const ACHIEVEMENTS := {
 	"master_solver": {"name": "Master Solver", "desc": "Complete a puzzle at Master difficulty or above", "icon": "CROWN"},
 	"bronze_all": {"name": "Bronze Everywhere", "desc": "Reach Bronze mastery in every department", "icon": "BRONZE"},
 	"gold_one": {"name": "Going for Gold", "desc": "Reach Gold mastery in any department", "icon": "GOLD"},
+	"silver_one": {"name": "Silver Lining", "desc": "Reach Silver mastery in any department", "icon": "SILVER"},
+	"platinum_one": {"name": "Platinum Standard", "desc": "Reach Platinum mastery in any department", "icon": "PLATINUM"},
+	"diamond_master": {"name": "Diamond Mind", "desc": "Reach Master mastery in any department", "icon": "DIAMOND"},
+	"comeback_champion": {"name": "Comeback Champion", "desc": "Complete a puzzle after a puzzle with mistakes", "icon": "RISE"},
+	"precision_thinker": {"name": "Precision Thinker", "desc": "Finish 5 puzzles in a row with 90% accuracy or more", "icon": "TARGET"},
 }
 
 const MASTERY_TIERS := ["None", "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Master"]
@@ -129,6 +134,8 @@ func _default_profile() -> Dictionary:
 		"zen_completed": 0,
 		"mistake_notebook": [],
 		"math_grid_completed": 0,
+		"prev_result_had_mistakes": 0,
+		"precision_streak": 0,
 	}
 
 
@@ -326,6 +333,15 @@ func _track_completion_milestones(result: Dictionary, dept_id: String, correct: 
 		_unlock("daily_puzzle_1")
 		if int(profile["daily_puzzles_done"]) >= 7:
 			_unlock("daily_puzzle_7")
+	if accuracy >= 0.90:
+		profile["precision_streak"] = int(profile.get("precision_streak", 0)) + 1
+		if int(profile["precision_streak"]) >= 5:
+			_unlock("precision_thinker")
+	else:
+		profile["precision_streak"] = 0
+	if int(profile.get("prev_result_had_mistakes", 0)) == 1 and attempts > 0 and correct < attempts:
+		_unlock("comeback_champion")
+	profile["prev_result_had_mistakes"] = 1 if attempts > 0 and correct < attempts else 0
 	var diff := int(result.get("difficulty", 0))
 	if diff >= 3:
 		_unlock("hard_solver")
@@ -374,16 +390,32 @@ func _check_milestone_achievements() -> void:
 	if all_25:
 		_unlock("dept_25_each")
 	var all_bronze := true
+	var any_silver := false
 	var any_gold := false
+	var any_platinum := false
+	var any_master := false
 	for dept_id in ["arithmetic", "memory", "logic", "critical", "focus", "spatial"]:
-		if mastery_tier(dept_id) < 1:
+		var tier_now := mastery_tier(dept_id)
+		if tier_now < 1:
 			all_bronze = false
-		if mastery_tier(dept_id) >= 3:
+		if tier_now >= 2:
+			any_silver = true
+		if tier_now >= 3:
 			any_gold = true
+		if tier_now >= 4:
+			any_platinum = true
+		if tier_now >= 6:
+			any_master = true
 	if all_bronze:
 		_unlock("bronze_all")
+	if any_silver:
+		_unlock("silver_one")
 	if any_gold:
 		_unlock("gold_one")
+	if any_platinum:
+		_unlock("platinum_one")
+	if any_master:
+		_unlock("diamond_master")
 
 
 func mastery_tier(dept_id: String) -> int:
@@ -399,6 +431,19 @@ func mastery_tier(dept_id: String) -> int:
 
 func mastery_name(dept_id: String) -> String:
 	return MASTERY_TIERS[mastery_tier(dept_id)]
+
+
+func mastery_next(dept_id: String) -> Dictionary:
+	# Next tier to reach, with its completed and accuracy targets. Empty at Master.
+	var next_tier := mastery_tier(dept_id) + 1
+	if next_tier >= MASTERY_TIERS.size():
+		return {}
+	return {
+		"tier": next_tier,
+		"name": MASTERY_TIERS[next_tier],
+		"completed": int(MASTERY_COMPLETED[next_tier]),
+		"accuracy": float(MASTERY_ACCURACY[next_tier]),
+	}
 
 
 func add_mistake(entry: Dictionary) -> void:

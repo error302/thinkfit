@@ -20,3 +20,9 @@
 - Mistake Notebook, Math Grid "Show me how", friend challenge codes, printable packs, week card.
 - Bundled Inter font (OFL), Kiswahili starter pack, monetization test double.
 - Android Debug preset; first export attempt recorded in TESTING.md (templates/Java missing).
+
+## Achievements/mastery milestone (2026-12-13)
+
+- 50 achievements: added Comeback Champion, Precision Thinker, and Silver/Platinum/Master mastery milestones on the existing stats.
+- Progress screen now also shows the next mastery tier for each department.
+- Verified headlessly (throwaway `_audit7`, result `AUDIT7_BAD=0`); see TESTING.md.

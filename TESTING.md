@@ -16,6 +16,8 @@ Godot executable used: `Godot_v4.7.2-stable_win64_console.exe` (v4.7.2).
 9. **10,000-puzzle rerun (2026-12-13)** — per-band tries 1428/1430/1433/1458/1452/1581/1520 = 10,302 tries; 9,996 verified unique (1,428/band) + 306 rejected by the uniqueness check; 0 failures. Each accepted puzzle re-checked for one solution and valid equations.
 10. **Android export attempt** — preset `Android Debug` (`com.error302studios.thinkfit`, arm64) fails on this PC: no export template at `.../export_templates/4.7.2.stable/android_debug.apk` and no Java SDK path in Editor Settings. No APK produced. No device attached (`adb devices` empty).
 
+11. **Achievements/mastery audit (throwaway `_audit7`)** — 50 achievements, every id has an unlock call site (static scan: 50 defined, 50 called, 0 dead, 0 duplicates); Comeback Champion unlocks on the second imperfect puzzle, Precision Thinker after 5 puzzles at 90%+ in a row, Silver/Platinum/Master mastery achievements unlock at their tiers, `mastery_next` returns the next tier target and is empty at Master, Zen and Daily Puzzle flags unlock. Result: `AUDIT7_BAD=0`.
+
 ## Not yet done
 
 - On-device Android testing — export needs Godot 4.7.2 templates + Java SDK path set in Editor Settings, then a phone/emulator (none attached).
