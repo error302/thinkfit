@@ -18,7 +18,7 @@ Last updated: 2026-12-13 (features + modes milestone).
 
 ## Not implemented yet (honest gaps vs the master specification)
 
-- Android export preset exists; no APK/AAB built yet (templates/Java path missing on this PC). Play Store assets still needed.
+- Android export preset exists; Java SDK path and debug keystore are set on this PC, but no APK/AAB built yet (4.7.2 templates still missing). Play Store assets still needed.
 - True daily-workout queue — now implemented (see above); remaining spec extras: Quick/Standard/Extended/Custom/Untimed length choices, spaced-review injection and goal/lesson-aware selection are not yet offered.
 - Achievements/mastery now defined (45 + tiers); on-device verification still pending.
 - Kiswahili/other localization; dark theme; app-wide effect of text-scale and high-contrast settings.
@@ -45,4 +45,4 @@ Last updated: 2026-12-13 (features + modes milestone).
 - Font: Inter (OFL) bundled at `assets/fonts/Inter.ttf`, set as default font.
 - Kiswahili: first language pack (`core/tr.gd`) + English/Kiswahili chooser in Profile. Full screen translation is still reviewed work.
 - Monetization test double: `autoload/monetization_manager.gd` (fake purchase/ads, no SDK, no network).
-- Android preset: `export_presets.cfg` (Android Debug, `com.error302studios.thinkfit`). Export on this PC failed: missing 4.7.2 templates + Java SDK path. No APK, no device.
+- Android preset: `export_presets.cfg` (Android Debug, `com.error302studios.thinkfit`). Export on this PC failed: only the 4.7.2 templates are missing now (Java path + debug keystore set). No APK, no device. See TESTING.md item 10.
